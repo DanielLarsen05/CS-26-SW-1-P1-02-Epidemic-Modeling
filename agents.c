@@ -177,8 +177,6 @@ void runTransmissions(int* matrix, Agent* agents, int currentTime){
 }
 
 void getInfectedNeighborCount(const Agent* agent, int* matrix, Agent* agents, int currentTime, int* infectedMaskCount, int* infectedNoMaskCount){
-
-
     *infectedMaskCount = 0;
     *infectedNoMaskCount = 0;
     //iterates through the 8 surrounding tiles
@@ -235,7 +233,7 @@ State getInfection(int infectedMaskCount, int infectedNoMaskCount ){
 
 void runVaccination(Agent* agents, int currentTime) {
     // first it checks to see if vaccinations should start yet, and ends the function if not
-    if (VACCINATION_START <= currentTime) {
+    if (currentTime <= VACCINATION_START) {
         return;
     } else {
         // figures out how many people should be vaccinated in total
@@ -243,8 +241,8 @@ void runVaccination(Agent* agents, int currentTime) {
         // the counter for how many have been vaccinated in total
         int vaccinatedCount = 0;
         // Go through all agents until VACCINATION_RATE is reached
-        for (int agentIndex = 0; agentIndex < POPULATION && vaccinatedCount < vaccinesAdministered;
-             agentIndex++) {
+        printf("%d\n", vaccinesAdministered);
+        for (int agentIndex = 0; agentIndex < POPULATION && vaccinatedCount < vaccinesAdministered;agentIndex++) {
              Agent* agent = &agents[agentIndex];
              //Only susceptible agents can be vaccinated
              if (agent->state == SUSCEPTIBLE) {

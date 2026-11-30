@@ -71,6 +71,9 @@ void printMatrix(int* matrix, Agent* agents, int currentTime){
             case RECOVERED:
                 printf("R|");
                 break;
+            case VACCINATED:
+                printf("V|");
+                break;
             }
         }
     }
