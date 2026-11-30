@@ -39,6 +39,10 @@ void moveAgent(Agent* agent, int* matrix) {
             if(getMatrixValue(neighborPosition, matrix) != EMPTY){
                 continue;
             }
+            // Social distancing
+            if(isTooClose(neighborPosition, matrix)) {
+                continue;
+            }
             // Skip agents own position
             if (neighborDirection.x == 0 && neighborDirection.y == 0) {
                 continue;
@@ -261,6 +265,34 @@ State getInfection(int infectedMaskCount, int infectedNoMaskCount ){
     else{
         return SUSCEPTIBLE;
     }
+}
+
+int isTooClose(Position position, int* matrix) {
+    for (int x = -1; x <= 1; x++) {
+        for (int y = -1; y <= 1; y++) {
+            // skip current position
+            if (x == 0 && y == 0) {
+                continue;
+            }
+            // find neighboring position
+            Position neighborPosition = {
+                position.x+x, 
+                position.y+y
+            };
+            // check if position is outside matrix
+            if(neighborPosition.x < 0 || 
+                neighborPosition.x >= MATRIX_SIZE_X ||
+                neighborPosition.y < 0 ||
+                neighborPosition.y >= MATRIX_SIZE_Y) {
+                continue;
+            }
+            // check if another agent is nearby
+            if(getMatrixValue(neighborPosition, matrix) != EMTPY) {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 #endif
