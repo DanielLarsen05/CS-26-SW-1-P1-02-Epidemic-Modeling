@@ -263,4 +263,30 @@ State getInfection(int infectedMaskCount, int infectedNoMaskCount ){
     }
 }
 
+void sentToQuarantine(Agent* agent, int* agentMatrix) {
+    // removes the agent from the matrix
+    setMatrixValue(agent->position,EMPTY,agentMatrix);
+    agent->activeMitigationPolicies.isInQuarantine = True;
+}
+
+void releaseFromQuarantine(Agent* agent, int* agentMatrix,int agentIndex) {
+    // insert the agent on a random open space
+    Position randomPosition = getRandomEmptyPosition(agentMatrix);
+    setMatrixValue(randomPosition,agentIndex,agentMatrix);
+    agent->activeMitigationPolicies.isInQuarantine = False;
+}
+
+void runQuarantineProgram(Agent* agents, const int currentTime, int* agentMatrix) {
+    for(int agentIndex=0;agentIndex<POPULATION;agentIndex++) {
+        // checks if they have been out long enough to be quarantined
+        Agent* agent = &agents[agentIndex];
+        if (agent->state == INFECTED && currentTime - agent->infectionTime >= QuarantineDectetionTime){
+            sentToQuarantine(agent, agentMatrix);
+        }
+        if (agent->state == RECOVERED){
+            releaseFromQuarantine(agent,agentMatrix,agentIndex);
+        }
+    }
+}
+
 #endif

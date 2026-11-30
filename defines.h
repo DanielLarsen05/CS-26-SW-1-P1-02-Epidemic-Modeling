@@ -4,6 +4,8 @@
 #define True 1
 #define False 0
 
+#define QuarantineDectetionTime 4 //how long the agents has before they get sent to quarantine.
+
 #define POPULATION 40
 #define MATRIX_SIZE_X 8
 #define MATRIX_SIZE_Y 8
@@ -29,9 +31,9 @@ typedef struct {
 } Position;
 
 typedef struct {
-    int wearingMask; // is used as a true/false varible
-    int keepingDistabce; // is used as a true/false varible
-    int isInQuarantine; // is used as a true/false varible
+    int wearingMask; // is used as a true/false variable
+    int keepingDistance; // is used as a true/false variable
+    int isInQuarantine; // is used as a true/false variable
 } MitigationPolicies;
 
 typedef struct {
