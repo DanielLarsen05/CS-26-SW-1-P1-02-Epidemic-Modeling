@@ -4,7 +4,8 @@
 #include <stdlib.h>
 #include <time.h>
 
-int matrix[MATRIX_SIZE_X*MATRIX_SIZE_Y];
+int agentMatrix[MATRIX_SIZE_X*MATRIX_SIZE_Y];
+int infectedNeighborCountMatrix[MATRIX_SIZE_X*MATRIX_SIZE_Y];
 Agent agents[POPULATION];
 int currentTime=0;
 
@@ -14,7 +15,7 @@ int main(){
     // it then instantiates the random seed based on the computer clock(?)
     srand(time(NULL));
     // we then do the setup for the simulation before running it to completion
-    setupSimulation(matrix, agents, &currentTime);
-    runSimulation(matrix, agents, &currentTime);
+    setupSimulation(agentMatrix, infectedNeighborCountMatrix, agents, &currentTime);
+    runSimulation(agentMatrix, infectedNeighborCountMatrix, agents, &currentTime);
     return EXIT_SUCCESS;
 }

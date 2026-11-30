@@ -10,7 +10,7 @@
 #include <time.h>
 #include <unistd.h>
 
-void setupSimulation(int* matrix, Agent* agents, int* currentTime){
+void setupSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent* agents, int* currentTime){
     //Check if there is enough space for the amount of agents we want to use
     if(POPULATION > MATRIX_SIZE_X*MATRIX_SIZE_Y){
         printf("Population is above total number of elements in the matrix.\n");
@@ -18,21 +18,23 @@ void setupSimulation(int* matrix, Agent* agents, int* currentTime){
     }
     // sets the current time to 0, completely empties the matrix, and spawns agents into the matrix and Agent array
     *currentTime = 0;
-    resetMatrix(matrix);
-    spawnAgents(matrix, agents);
+    emptyMatrix(agentMatrix);
+    resetMatrix(infectedNeighborCountMatrix);
+    spawnAgents(agentMatrix, agents);
 }
 
-void iterateSimulation(int* matrix, Agent* agents, int* currentTime){
+void iterateSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent* agents, int* currentTime){
     // this function moves the simulation forwards by one timestep and accordingly moves the timestep forwards
     srand(time(NULL));
     runRecovery(agents, *currentTime);
-    moveAgents(matrix, agents);
-    runTransmissions(matrix, agents, *currentTime);
+    moveAgents(agentMatrix, agents);
+    setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
+    runTransmissions(agentMatrix, agents, *currentTime);
     runVaccination(agents, *currentTime); //consider where this should be in priority ordering
     *currentTime += TIMESTEP;
 }
 
-void runSimulation(int* matrix, Agent* agents, int* currentTime){
+void runSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent* agents, int* currentTime){
     double timeSeconds;
     double deltaSeconds;
     //opens the output file to write the results of the simulation into
@@ -46,14 +48,14 @@ void runSimulation(int* matrix, Agent* agents, int* currentTime){
     setupDataFile(file);
     // this writes the stats for our agents into the file and then prints the starting matrix into the console
     printDataToFile(file, agents);
-    printMatrix(matrix, agents, *currentTime);
+    printAgentMatrix(agentMatrix, agents, *currentTime);
     // this is the main loop of the simulation, at the end of the while loop it tests if there are infected left
     // if there are no infected left, or if they simulation has hit the max timesteps, the simulation ends
     while(getInfectedCount(agents) > 0 && *currentTime < MAX_SIMULATION_TIMESTEPS){
         timeSeconds = (double) clock() / CLOCKS_PER_SEC;
         // this moves the simulation forwards one step and prints the matrix to console each step
-        iterateSimulation(matrix, agents, currentTime);
-        printMatrix(matrix, agents, *currentTime);
+        iterateSimulation(agentMatrix, infectedNeighborCountMatrix, agents, currentTime);
+        printAgentMatrix(agentMatrix, agents, *currentTime);
 
         // it then writes the agent data to the output file
         printDataToFile(file, agents);

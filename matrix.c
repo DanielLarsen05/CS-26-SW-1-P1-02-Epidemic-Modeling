@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void printMatrixIndex(int* matrix, int currentTime){
+void printMatrixValues(int* matrix, int currentTime){
     if(!VISUAL_MODE){
         return;
     }
@@ -24,15 +24,15 @@ void printMatrixIndex(int* matrix, int currentTime){
         // followed by another |  (reread later to correct if it's wrong)
         for(int x=0;x<MATRIX_SIZE_X;x++){
             Position currentPosition = {x, y};
-            int agentIndex = getMatrixValue(currentPosition, matrix);
-            printf("%2d|", agentIndex);
+            int value = getMatrixValue(currentPosition, matrix);
+            printf("%2d|", value);
         }
     }
     // creates 2 newlines so there's a gap for the next thing to be printed
     printf("\n\n");
 }
 
-void printMatrix(int* matrix, Agent* agents, int currentTime){
+void printAgentMatrix(int* agentMatrix, Agent* agents, int currentTime){
     if(VISUAL_MODE == False){
         return;
     }
@@ -51,7 +51,7 @@ void printMatrix(int* matrix, Agent* agents, int currentTime){
             // gets the current position and checks if there is an agent present,
             // if not, it prints an empty 'square' and moves on the the next placement
             Position currentPosition = {x, y};
-            int agentIndex = getMatrixValue(currentPosition, matrix);
+            int agentIndex = getMatrixValue(currentPosition, agentMatrix);
             if(agentIndex == EMPTY){
                 printf(" |");
                 continue;
@@ -82,6 +82,15 @@ void printMatrix(int* matrix, Agent* agents, int currentTime){
 }
 
 void resetMatrix(int* matrix){
+    for(int x=0;x<MATRIX_SIZE_X;x++){
+        for(int y=0;y<MATRIX_SIZE_Y;y++){
+            Position currentPosition = {x, y};
+            setMatrixValue(currentPosition, 0, matrix);
+        }
+    }
+}
+
+void emptyMatrix(int* matrix){
     //run through all the spaces in the matrix and set them to empty
     for(int x=0;x<MATRIX_SIZE_X;x++){
         for(int y=0;y<MATRIX_SIZE_Y;y++){
@@ -100,11 +109,11 @@ Position getRandomPosition(){
     return randomPosition;
 }
 
-Position getRandomEmptyPosition(int* matrix){
+Position getRandomEmptyPosition(int* agentMatrix){
     // takes a random position and checks if it is empty,
     // if it is not empty, it will continue taking a new position until it gets an empty position
     Position randomPosition = getRandomPosition();
-    while(getMatrixValue(randomPosition, matrix) != EMPTY){
+    while(getMatrixValue(randomPosition, agentMatrix) != EMPTY){
         randomPosition = getRandomPosition();
     }
     return randomPosition;
