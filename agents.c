@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-void moveAgent(Agent* agent, int* matrix) {
+void moveAgent(Agent* agent, int* agentMatrix) {
     //collects the current position of the agent
     Position selectedPosition = {agent->position.x, agent->position.y};
 
@@ -36,7 +36,7 @@ void moveAgent(Agent* agent, int* matrix) {
             if(neighborPosition.y < 0 || neighborPosition.y >= MATRIX_SIZE_Y){
                 continue;
             }
-            if(getMatrixValue(neighborPosition, matrix) != EMPTY){
+            if(getMatrixValue(neighborPosition, agentMatrix) != EMPTY){
                 continue;
             }
             // Skip agents own position
@@ -62,20 +62,20 @@ void moveAgent(Agent* agent, int* matrix) {
         return;
     }
     // Updates the agent position in the matrix
-    int agentIndex = getMatrixValue(agent->position, matrix);
-    setMatrixValue(selectedPosition, agentIndex, matrix);
-    setMatrixValue(agent->position, EMPTY, matrix);
+    int agentIndex = getMatrixValue(agent->position, agentMatrix);
+    setMatrixValue(selectedPosition, agentIndex, agentMatrix);
+    setMatrixValue(agent->position, EMPTY, agentMatrix);
     // Updates the agents position
     agent->position = selectedPosition;
     switchTarget(agent);
 }
 
 
-void moveAgents(int* matrix, Agent* agents){
+void moveAgents(int* agentMatrix, Agent* agents){
 
     //iterates through the entire given Agent array for the moveAgent function
     for(int index=0;index<POPULATION;index++){
-        moveAgent(&agents[index], matrix);
+        moveAgent(&agents[index], agentMatrix);
     }
 }
 
@@ -124,11 +124,11 @@ Position calculateTargetDirection(Agent* agent) {
 }
 
 
-void spawnAgents(int* matrix, Agent* agents){
+void spawnAgents(int* agentMatrix, Agent* agents){
     // creates agents until the amount equals the Population cap
     for(int index=0;index<POPULATION;index++){
         // finds a random empty position and instantiates a new agent
-        Position randomPosition = getRandomEmptyPosition(matrix);
+        Position randomPosition = getRandomEmptyPosition(agentMatrix);
         Agent agent;
 
         // start postion
@@ -138,7 +138,7 @@ void spawnAgents(int* matrix, Agent* agents){
         // andet punkt agenten går i mod
         agent.hub2 = getRandomPosition();
         agent.target = agent.hub2;
-        setMatrixValue(randomPosition, index, matrix);
+        setMatrixValue(randomPosition, index, agentMatrix);
 
         // if the agent is the first one created, then it becomes infected as Patient 0
         if(index == 0){
@@ -188,16 +188,14 @@ void runRecovery(Agent* agents, int currentTime){
 }
 
 
-void runTransmissions(int* matrix, Agent* agents, int currentTime){
+void runTransmissions(int* infectedNeighborCountMatrix, Agent* agents, int currentTime){
     //iterates through the entire Agent array
     for(int agentIndex=0;agentIndex<POPULATION;agentIndex++){
         Agent* agent = &agents[agentIndex];
         //checks if the agent is susceptible
         if(agent->state == SUSCEPTIBLE){
-            int infectedMaskCount = 0;
-            int infectedNoMaskCount = 0;
-            getInfectedNeighborCount(agent, matrix, agents, currentTime, &infectedMaskCount, &infectedNoMaskCount);
-            agent->state = getInfection(infectedMaskCount, infectedNoMaskCount);
+            int infectedCount = getInfectedNeighborCount(agent, infectedNeighborCountMatrix);
+            agent->state = getInfection(infectedCount);
             // if the Agent becomes infected, assign the current time as the infection time
             if(agent->state == INFECTED) {
                 agent->infectionTime = currentTime;
@@ -206,53 +204,42 @@ void runTransmissions(int* matrix, Agent* agents, int currentTime){
     }
 }
 
-void getInfectedNeighborCount(const Agent* agent, int* matrix, Agent* agents, int currentTime, int* infectedMaskCount, int* infectedNoMaskCount){
-
-
-    *infectedMaskCount = 0;
-    *infectedNoMaskCount = 0;
-    //iterates through the 8 surrounding tiles
-    for(int x=-1;x<=1;x++){
-        for(int y=-1;y<=1;y++){
-            // the following if statements check if the currently selected tile is:
-            // the tile of the selected agent
-            if(x == 0 && y == 0){
-                continue;
-            }
-            // outside the bounds of the matrix
-            Position neighborPosition = {agent->position.x+x, agent->position.y+y};
-            if(neighborPosition.x < 0 || neighborPosition.x >= MATRIX_SIZE_X){
-                continue;
-            }
-            if(neighborPosition.y < 0 || neighborPosition.y >= MATRIX_SIZE_Y){
-                continue;
-            }
-            // or empty
-            if(getMatrixValue(neighborPosition, matrix) == EMPTY){
-                continue;
-            }
-            // if the tile contains an agent, check if they are infected and tally the counter accordingly
-            Agent* neighbor = &agents[getMatrixValue(neighborPosition, matrix)];
-            if(neighbor->state == INFECTED && neighbor->infectionTime != currentTime){
-                if (neighbor->wearsMask) {
-                    (*infectedMaskCount)++;
-                } else{
-                    (*infectedNoMaskCount)++;
+void setInfectedNeighborCount(int* infectedNeighborCountMatrix, const Agent* agents){
+    resetMatrix(infectedNeighborCountMatrix);
+    for(int agentIndex=0;agentIndex<POPULATION;agentIndex++){
+        Agent agent = agents[agentIndex];
+        if(agent.state != INFECTED){
+            continue;
+        }
+        Position neighborDirection;
+        for(neighborDirection.x = -1; neighborDirection.x <= 1; neighborDirection.x++) {
+            for(neighborDirection.y = -1; neighborDirection.y <= 1; neighborDirection.y++){
+                Position neighborPosition = {agent.position.x + neighborDirection.x, agent.position.y + neighborDirection.y};
+                if(neighborPosition.x < 0 || neighborPosition.x >= MATRIX_SIZE_X){
+                    continue;
                 }
-
+                if(neighborPosition.y < 0 || neighborPosition.y >= MATRIX_SIZE_Y){
+                    continue;
+                }
+                int infectedCount = getMatrixValue(neighborPosition, infectedNeighborCountMatrix);
+                setMatrixValue(neighborPosition, infectedCount+1, infectedNeighborCountMatrix);
             }
         }
     }
 }
 
-State getInfection(int infectedMaskCount, int infectedNoMaskCount ){
+int getInfectedNeighborCount(const Agent* agent, int* infectedNeighborCountMatrix){
+    return getMatrixValue(agent->position, infectedNeighborCountMatrix);
+}
+
+State getInfection(int infectedCount){
     // converts TRANSMISSION_RISK_PERCENT to a probability between 0-1
 
     double pWearsMask = TRANSMISSION_RISK_MASK_PERCENT/100.0;
     double pWearsNoMask = TRANSMISSION_RISK_PERCENT/100.0;
 
     // calculates the risk of at least one of the infected neighbors transmits the infection
-    double riskOfInfection = 1-pow(1.0-pWearsNoMask,infectedNoMaskCount)*pow(1.0-pWearsMask,infectedMaskCount);
+    double riskOfInfection = 1-pow(1.0-pWearsNoMask, infectedCount);
     double randomNumber = rand() /(double)RAND_MAX;
     //if the random number (between 0 and 1) is lower than risk of infection, return infected
     if(randomNumber < riskOfInfection){
@@ -285,6 +272,27 @@ void runQuarantineProgram(Agent* agents, const int currentTime, int* agentMatrix
         }
         if (agent->state == RECOVERED){
             releaseFromQuarantine(agent,agentMatrix,agentIndex);
+void runVaccination(Agent* agents, int currentTime) {
+    // first it checks to see if vaccinations should start yet, and ends the function if not
+    if (currentTime <= VACCINATION_START) {
+        return;
+    } else {
+        // figures out how many people should be vaccinated in total
+        int vaccinesAdministered = VACCINATION_RATE * (currentTime - VACCINATION_START);
+        // the counter for how many have been vaccinated in total
+        int vaccinatedCount = 0;
+        // Go through all agents until VACCINATION_RATE is reached
+        printf("%d\n", vaccinesAdministered);
+        for (int agentIndex = 0; agentIndex < POPULATION && vaccinatedCount < vaccinesAdministered;agentIndex++) {
+             Agent* agent = &agents[agentIndex];
+             //Only susceptible agents can be vaccinated
+             if (agent->state == SUSCEPTIBLE) {
+                 agent->state = VACCINATED;
+                 vaccinatedCount ++;
+             } else if (agent->state == VACCINATED) {
+                 //already vaccinated agents get added to the total count without any changes
+                 vaccinatedCount++;
+             }
         }
     }
 }
