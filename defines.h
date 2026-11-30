@@ -14,7 +14,7 @@
 #define TIMESTEP 1
 #define MAX_SIMULATION_TIMESTEPS 1000
 #define VISUAL_MODE 1
-#define PRINT_DELAY 0.5
+#define PRINT_DELAY 0.0
 
 typedef enum {
     SUSCEPTIBLE,
