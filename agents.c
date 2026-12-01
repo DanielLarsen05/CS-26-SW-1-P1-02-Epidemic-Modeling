@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-void moveAgent(Agent* agent, int* agentMatrix) {
+void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) {
     //collects the current position of the agent
     Position selectedPosition = {agent->position.x, agent->position.y};
 
@@ -71,7 +71,7 @@ void moveAgent(Agent* agent, int* agentMatrix) {
 }
 
 
-void moveAgents(int* agentMatrix, Agent* agents){
+void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
 
     //iterates through the entire given Agent array for the moveAgent function
     for(int index=0;index<POPULATION;index++){
@@ -124,7 +124,7 @@ Position calculateTargetDirection(Agent* agent) {
 }
 
 
-void spawnAgents(int* agentMatrix, Agent* agents){
+void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
     // creates agents until the amount equals the Population cap
     for(int index=0;index<POPULATION;index++){
         // finds a random empty position and instantiates a new agent
@@ -188,7 +188,7 @@ void runRecovery(Agent* agents, int currentTime){
 }
 
 
-void runTransmissions(int* infectedNeighborCountMatrix, Agent* agents, int currentTime){
+void runTransmissions(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime){
     //iterates through the entire Agent array
     for(int agentIndex=0;agentIndex<POPULATION;agentIndex++){
         Agent* agent = &agents[agentIndex];
@@ -204,7 +204,7 @@ void runTransmissions(int* infectedNeighborCountMatrix, Agent* agents, int curre
     }
 }
 
-void setInfectedNeighborCount(int* infectedNeighborCountMatrix, const Agent* agents){
+void setInfectedNeighborCount(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], const Agent* agents){
     resetMatrix(infectedNeighborCountMatrix);
     for(int agentIndex=0;agentIndex<POPULATION;agentIndex++){
         Agent agent = agents[agentIndex];
@@ -228,7 +228,7 @@ void setInfectedNeighborCount(int* infectedNeighborCountMatrix, const Agent* age
     }
 }
 
-int getInfectedNeighborCount(const Agent* agent, int* infectedNeighborCountMatrix){
+int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     return getMatrixValue(agent->position, infectedNeighborCountMatrix);
 }
 

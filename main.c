@@ -5,7 +5,7 @@
 #include <time.h>
 
 int agentMatrix[MATRIX_SIZE_X*MATRIX_SIZE_Y];
-int infectedNeighborCountMatrix[MATRIX_SIZE_X*MATRIX_SIZE_Y];
+int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
 Agent agents[POPULATION];
 int currentTime=0;
 

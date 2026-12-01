@@ -2,9 +2,9 @@
 #define AGENTS_H
 #include "defines.h"
 
-void moveAgent(Agent* agent, int* agentMatrix);
+void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
-void moveAgents(int* agentMatrix, Agent* agents);
+void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents);
 
 int calculateMovementRating(Position targetDirection, Position neighborDirection);
 
@@ -14,15 +14,15 @@ void switchTarget(Agent* agent);
 
 int compareTwoPositions(Position position1, Position position2);
 
-void spawnAgents(int* agentMatrix, Agent* agents);
+void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents);
 
 void runRecovery(Agent* agents, int currentTime);
 
-void runTransmissions(int* infectedNeighborCountMatrix, Agent* agents, int currentTime);
+void runTransmissions(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime);
 
-void setInfectedNeighborCount(int* infectedNeighborCountMatrix, const Agent* agents);
+void setInfectedNeighborCount(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], const Agent* agents);
 
-int getInfectedNeighborCount(const Agent* agent, int* infectedNeighborCountMatrix);
+int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
 State getInfection(int infectedCount);
 
