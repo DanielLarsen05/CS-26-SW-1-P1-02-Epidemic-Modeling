@@ -26,4 +26,6 @@ int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix
 
 State getInfection(int infectedCount);
 
+void runVaccination(Agent* agents, int currentTime);
+
 #endif

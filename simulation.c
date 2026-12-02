@@ -21,6 +21,7 @@ void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infected
     emptyMatrix(agentMatrix);
     resetMatrix(infectedNeighborCountMatrix);
     spawnAgents(agentMatrix, agents);
+    setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
 }
 
 void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
@@ -30,6 +31,7 @@ void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infect
     moveAgents(agentMatrix, agents);
     setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
     runTransmissions(infectedNeighborCountMatrix, agents, *currentTime);
+    runVaccination(agents, *currentTime); //consider where this should be in priority ordering
     *currentTime += TIMESTEP;
 }
 
