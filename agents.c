@@ -214,23 +214,23 @@ void runTransmissions(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE
 
 void setInfectedNeighborCount(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], const Agent* agents){
     resetMatrix(infectedNeighborCountMatrix);
-    for(int agentIndex=0;agentIndex<POPULATION;agentIndex++){
+    for(int agentIndex=0;agentIndex<POPULATION;agentIndex++){ // loops through all agents
         Agent agent = agents[agentIndex];
-        if(agent.state != INFECTED){
+        if(agent.state != INFECTED){ // skips infected agents
             continue;
         }
         Position neighborDirection;
         for(neighborDirection.x = -1; neighborDirection.x <= 1; neighborDirection.x++) {
-            for(neighborDirection.y = -1; neighborDirection.y <= 1; neighborDirection.y++){
+            for(neighborDirection.y = -1; neighborDirection.y <= 1; neighborDirection.y++){ // checks a 3x3 area
                 Position neighborPosition = {agent.position.x + neighborDirection.x, agent.position.y + neighborDirection.y};
-                if(neighborPosition.x < 0 || neighborPosition.x >= MATRIX_SIZE_X){
+                if(neighborPosition.x < 0 || neighborPosition.x >= MATRIX_SIZE_X){ // skips if it is outside the matrix for the x coordinate
                     continue;
                 }
-                if(neighborPosition.y < 0 || neighborPosition.y >= MATRIX_SIZE_Y){
+                if(neighborPosition.y < 0 || neighborPosition.y >= MATRIX_SIZE_Y){ // skips if it is outside the matrix for the y coordinate
                     continue;
                 }
                 int infectedCount = getMatrixValue(neighborPosition, infectedNeighborCountMatrix);
-                setMatrixValue(neighborPosition, infectedCount+1, infectedNeighborCountMatrix);
+                setMatrixValue(neighborPosition, infectedCount+1, infectedNeighborCountMatrix); // adds 1 to the value of the 3x3 area so it now counts as an infected is present
             }
         }
     }
