@@ -28,11 +28,11 @@ void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infect
     // this function moves the simulation forwards by one timestep and accordingly moves the timestep forwards
     srand(time(NULL));
     runRecovery(agents, *currentTime);
+    runQuarantineProgram(agents,*currentTime, agentMatrix);
     moveAgents(agentMatrix, agents);
     setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
     runTransmissions(infectedNeighborCountMatrix, agents, *currentTime);
     runVaccination(agents, *currentTime); //consider where this should be in priority ordering
-    runQuarantineProgram(agents,*currentTime, agentMatrix);
     *currentTime += TIMESTEP;
 }
 
