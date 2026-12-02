@@ -291,25 +291,24 @@ void runQuarantineProgram(Agent* agents, const int currentTime, int agentMatrix[
     }
 }
 
-void runVaccination(Agent* agents, int currentTime) {
-    // first it checks to see if vaccinations should start yet, and ends the function if not
+void runVaccination(Agent* agents, const int currentTime) {
+    // First it checks to see if vaccinations should start yet, and ends the function if not
     if (currentTime <= VACCINATION_START) {
         return;
     } else {
-        // figures out how many people should be vaccinated in total
-        int vaccinatedTotal = VACCINATION_RATE * (currentTime - VACCINATION_START);
-        // the counter for how many have been vaccinated in total
+        // Maximum limit for amount of vaccinated agents at a given time
+        int vaccinatedMax = VACCINATION_RATE * (currentTime - VACCINATION_START);
+        // The counter for how many have been vaccinated in total
         int vaccinatedCount = 0;
         // Go through all agents until VACCINATION_RATE is reached
-        printf("%d\n", vaccinatedTotal);
-        for (int agentIndex = 0; agentIndex < POPULATION && vaccinatedCount < vaccinatedTotal;agentIndex++) {
+        for (int agentIndex = 0; agentIndex < POPULATION && vaccinatedCount < vaccinatedMax; agentIndex++) {
              Agent* agent = &agents[agentIndex];
-             //Only susceptible agents can be vaccinated
+             // Only susceptible agents can be vaccinated
              if (agent->state == SUSCEPTIBLE) {
                  agent->state = VACCINATED;
                  vaccinatedCount ++;
              } else if (agent->state == VACCINATED) {
-                 //already vaccinated agents get added to the total count without any changes
+                 // Already vaccinated agents get added to the total count without any changes
                  vaccinatedCount++;
              }
         }
