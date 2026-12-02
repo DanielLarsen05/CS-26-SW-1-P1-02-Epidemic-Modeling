@@ -78,7 +78,7 @@ void printAgentMatrix(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agen
     printf("\n\n");
 }
 
-void resetMatrix(int* matrix){
+void resetMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     for(int x=0;x<MATRIX_SIZE_X;x++){
         for(int y=0;y<MATRIX_SIZE_Y;y++){
             Position currentPosition = {x, y};
@@ -87,7 +87,7 @@ void resetMatrix(int* matrix){
     }
 }
 
-void emptyMatrix(int* matrix){
+void emptyMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     //run through all the spaces in the matrix and set them to empty
     for(int x=0;x<MATRIX_SIZE_X;x++){
         for(int y=0;y<MATRIX_SIZE_Y;y++){
@@ -125,9 +125,6 @@ void setMatrixValue(Position position, int value, int matrix[MATRIX_SIZE_X][MATR
     // replaces a value at the given position in the matrix with a given value
     matrix[position.x][position.y] = value;
 }
-
-
-$x \cdot \text{SIZE\_Y} + y$
 
 int getInfectedCount(Agent* agents){
     // initializes a counter, and then checks every agent in the Agent array if they are infected

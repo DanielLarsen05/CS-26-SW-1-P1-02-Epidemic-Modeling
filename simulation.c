@@ -10,7 +10,7 @@
 #include <time.h>
 #include <unistd.h>
 
-void setupSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent* agents, int* currentTime){
+void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
     //Check if there is enough space for the amount of agents we want to use
     if(POPULATION > MATRIX_SIZE_X*MATRIX_SIZE_Y){
         printf("Population is above total number of elements in the matrix.\n");
@@ -23,7 +23,7 @@ void setupSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent* 
     spawnAgents(agentMatrix, agents);
 }
 
-void iterateSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent* agents, int* currentTime){
+void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
     // this function moves the simulation forwards by one timestep and accordingly moves the timestep forwards
     srand(time(NULL));
     runRecovery(agents, *currentTime);
@@ -33,7 +33,7 @@ void iterateSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent
     *currentTime += TIMESTEP;
 }
 
-void runSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent* agents, int* currentTime){
+void runSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
     double timeSeconds;
     double deltaSeconds;
     //opens the output file to write the results of the simulation into
