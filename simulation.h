@@ -2,10 +2,10 @@
 #define SETUP_H
 #include "defines.h"
 
-void setupSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent* agents, int* currentTime);
+void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime);
 
-void iterateSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent* agents, int* currentTime);
+void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime);
 
-void runSimulation(int* agentMatrix, int* infectedNeighborCountMatrix, Agent* agents, int* currentTime);
+void runSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime);
 
 #endif

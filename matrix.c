@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void printMatrixValues(int* matrix, int currentTime){
+void printMatrixValues(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int currentTime){
     if(!VISUAL_MODE){
         return;
     }
@@ -32,7 +32,7 @@ void printMatrixValues(int* matrix, int currentTime){
     printf("\n\n");
 }
 
-void printAgentMatrix(int* agentMatrix, Agent* agents, int currentTime){
+void printAgentMatrix(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime){
     if(VISUAL_MODE == False){
         return;
     }
@@ -81,7 +81,7 @@ void printAgentMatrix(int* agentMatrix, Agent* agents, int currentTime){
     printf("\n\n");
 }
 
-void resetMatrix(int* matrix){
+void resetMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     for(int x=0;x<MATRIX_SIZE_X;x++){
         for(int y=0;y<MATRIX_SIZE_Y;y++){
             Position currentPosition = {x, y};
@@ -90,7 +90,7 @@ void resetMatrix(int* matrix){
     }
 }
 
-void emptyMatrix(int* matrix){
+void emptyMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     //run through all the spaces in the matrix and set them to empty
     for(int x=0;x<MATRIX_SIZE_X;x++){
         for(int y=0;y<MATRIX_SIZE_Y;y++){
@@ -109,7 +109,7 @@ Position getRandomPosition(){
     return randomPosition;
 }
 
-Position getRandomEmptyPosition(int* agentMatrix){
+Position getRandomEmptyPosition(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     // takes a random position and checks if it is empty,
     // if it is not empty, it will continue taking a new position until it gets an empty position
     Position randomPosition = getRandomPosition();
@@ -119,14 +119,14 @@ Position getRandomEmptyPosition(int* agentMatrix){
     return randomPosition;
 }
 
-int getMatrixValue(Position position, int* matrix){
+int getMatrixValue(Position position, int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     // it grabs the value in the matrix of given position, and returns it as an int
-    return matrix[position.x+MATRIX_SIZE_X*position.y];
+    return matrix[position.x][position.y];
 }
 
-void setMatrixValue(Position position, int value, int* matrix){
+void setMatrixValue(Position position, int value, int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     // replaces a value at the given position in the matrix with a given value
-    matrix[position.x+MATRIX_SIZE_X*position.y] = value;
+    matrix[position.x][position.y] = value;
 }
 
 int getInfectedCount(Agent* agents){

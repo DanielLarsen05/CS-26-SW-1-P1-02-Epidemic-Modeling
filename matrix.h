@@ -3,20 +3,20 @@
 
 #include "defines.h"
 
-void printMatrixValues(int* matrix, int currentTime);
+void printMatrixValues(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int currentTime);
 
-void printAgentMatrix(int* agentMatrix, Agent* agents, int currentTime);
+void printAgentMatrix(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime);
 
-void resetMatrix(int* matrix);
+void resetMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
-void emptyMatrix(int* matrix);
+void emptyMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
 Position getRandomPosition();
 
-Position getRandomEmptyPosition(int* agentMatrix);
+Position getRandomEmptyPosition(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
-int getMatrixValue(Position position, int* matrix);
-void setMatrixValue(Position position, int value, int* matrix);
+int getMatrixValue(Position position, int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
+void setMatrixValue(Position position, int value, int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
 int getInfectedCount(Agent* agents);
 
