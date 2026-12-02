@@ -6,7 +6,7 @@
 #include <stdio.h>
 
 void setupDataFile(FILE* f){
-    fprintf(f, "Susceptible,Infected,Recovered\n");
+    fprintf(f, "Susceptible,Infected,Recovered,Vaccinated\n");
 }
 
 void printDataToFile(FILE* f, Agent* agents){
