@@ -242,12 +242,15 @@ int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix
 
 State getInfection(int infectedCount){
     // converts TRANSMISSION_RISK_PERCENT to a probability between 0-1
-
-    double pWearsMask = TRANSMISSION_RISK_MASK_PERCENT/100.0;
-    double pWearsNoMask = TRANSMISSION_RISK_PERCENT/100.0;
+    double p;
+    if(MASKS_ACTIVE){
+        p = TRANSMISSION_RISK_MASK_PERCENT/100.0;
+    } else{
+        p = TRANSMISSION_RISK_PERCENT/100.0;
+    }
 
     // calculates the risk of at least one of the infected neighbors transmits the infection
-    double riskOfInfection = 1-pow(1.0-pWearsNoMask, infectedCount);
+    double riskOfInfection = 1-pow(1.0-p, infectedCount);
     double randomNumber = rand() /(double)RAND_MAX;
     //if the random number (between 0 and 1) is lower than risk of infection, return infected
     if(randomNumber < riskOfInfection){
