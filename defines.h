@@ -1,6 +1,6 @@
 #ifndef DEFINES_H
 #define DEFINES_H
-// for at lave coden mere læsebar og nemmere at holde styr på har vi lavet true and flase til definet variabler
+// For better readability and easier management of the code, we have added true and false to define variables
 #define True 1
 #define False 0
 #define EMPTY -1
@@ -57,7 +57,8 @@ typedef struct {
 } HubPosition;
 
 typedef struct {
-    int isInQuarantine; // is used as a true/false variable
+    // Is used as a true/false variable
+    int isInQuarantine;
 } MitigationPolicies;
 
 typedef struct {
