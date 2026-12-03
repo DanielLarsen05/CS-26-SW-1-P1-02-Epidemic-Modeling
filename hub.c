@@ -8,26 +8,37 @@
 void spreadEvenly(Position position, int startIndex, int sizeX, int sizeY, int elementSizeX, int elementSizeY, int elementCount, void* array, void (*function)(Position, int, void*)){
     int dimensionX = (int) ceil(sqrt((double) elementCount));
     int dimensionY = ceil((double) elementCount / dimensionX);
-    int spacingX = (sizeX - elementSizeX * dimensionX) / (dimensionX-1);
-    int spacingXRest = (sizeX - elementSizeX * dimensionX) % (dimensionX-1);
-    int spacingY = (sizeY - elementSizeY * dimensionY) / (dimensionY-1);
-    int spacingYRest = (sizeY - elementSizeY * dimensionY) % (dimensionY-1);
+    int elementRest = elementCount % dimensionX;
+    int spacingX = 0, spacingY = 0, spacingXRest = 0, spacingYRest = 0;
+    if(dimensionX > 1){
+        spacingX = (sizeX - elementSizeX * dimensionX) / (dimensionX - 1);
+        spacingXRest = (sizeX - elementSizeX * dimensionX) % (dimensionX - 1);
+    }
+    if(dimensionY > 1){
+        spacingY = (sizeY - elementSizeY * dimensionY) / (dimensionY - 1);
+        spacingYRest = (sizeY - elementSizeY * dimensionY) % (dimensionY - 1);
+    }
     int index = startIndex;
     int y = 0;
     while(index < elementCount + startIndex){
         int x = 0;
         int currentSpacingY;
         if(y <= spacingYRest){
-            currentSpacingY = (spacingY+1) * y;
+            currentSpacingY = (spacingY + 1) * y;
         } else{
-            currentSpacingY = (spacingY+1) * spacingYRest + spacingY * (y - spacingYRest);
+            currentSpacingY = (spacingY + 1) * spacingYRest + spacingY * (y - spacingYRest);
+        }
+        if(elementRest > 1 && y == dimensionY - 1){
+            dimensionX = elementRest;
+            spacingX = (sizeX - elementSizeX * dimensionX) / (dimensionX - 1);
+            spacingXRest = (sizeX - elementSizeX * dimensionX) % (dimensionX - 1);
         }
         while(index < elementCount + startIndex && x < dimensionX){
             int currentSpacingX;
             if(x <= spacingXRest){
-                currentSpacingX = (spacingX+1) * x;
+                currentSpacingX = (spacingX + 1) * x;
             } else{
-                currentSpacingX = (spacingX+1) * spacingXRest + spacingX * (x - spacingXRest);
+                currentSpacingX = (spacingX + 1) * spacingXRest + spacingX * (x - spacingXRest);
             }
             Position currentPosition;
             currentPosition.x = x * elementSizeX + currentSpacingX + position.x;
@@ -84,7 +95,6 @@ void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Hub* hubs, Agent* ag
             agent->hubPosition.hub = hub;
         }
     }
-    printMatrixValues(hubMatrix, 0);
 }
 
 #endif

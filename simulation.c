@@ -13,20 +13,22 @@
 
 void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Hub* hubs, int* currentTime){
     //Check if there is enough space for the amount of agents we want to use
-    int matrixSpaces = MATRIX_SIZE_X*MATRIX_SIZE_Y;
-    if(POPULATION > matrixSpaces){
-        printf("There is not enough space for the amount of agents in our matrix. %d/%d\n", matrixSpaces, POPULATION);
-        exit(EXIT_FAILURE);
-    }
-    //Check if there are enough hubs for our agents.
     int hubSpaces = HUB_SIZE_X*HUB_SIZE_Y*HUB_COUNT;
-    if(hubSpaces < POPULATION){
-        printf("There are not enough hub space for agents. %d/%d\n", hubSpaces, POPULATION);
-        exit(EXIT_FAILURE);
-    }
+    int matrixSpaces = MATRIX_SIZE_X*MATRIX_SIZE_Y;
+    int emptySpaces = matrixSpaces - hubSpaces;
+    printf("Hub space = %d\nMatrix space = %d\nEmpty space = %d\n", hubSpaces, matrixSpaces, emptySpaces);
     //Check if there is enough space in our matrix for our hubs
     if(hubSpaces > matrixSpaces){
         printf("There is not enough space for the hubs in our matrix. %d/%d\n", hubSpaces, matrixSpaces);
+        exit(EXIT_FAILURE);
+    }
+    if(POPULATION > emptySpaces){
+        printf("There is not enough empty space for the amount of agents in our matrix. %d/%d\n", emptySpaces, POPULATION);
+        exit(EXIT_FAILURE);
+    }
+    //Check if there are enough hubs for our agents.
+    if(hubSpaces < POPULATION){
+        printf("There are not enough hub space for agents. %d/%d\n", hubSpaces, POPULATION);
         exit(EXIT_FAILURE);
     }
     // sets the current time to 0, completely empties the matrix, and spawns agents into the matrix and Agent array
@@ -46,7 +48,7 @@ void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infect
     if(QUARANTINE_ACTIVE){
         runQuarantineProgram(agents, *currentTime, agentMatrix, hubMatrix);
     }
-    moveAgents(agentMatrix, hubMatrix, agents);
+    moveAgents(agentMatrix, hubMatrix, agents, *currentTime);
     setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
     runTransmissions(infectedNeighborCountMatrix, agents, *currentTime);
     if(VACCINES_ACTIVE){
@@ -65,6 +67,8 @@ void runSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNe
         printf("Could not open file Output/data.txt");
         exit(EXIT_FAILURE);
     }
+    // Print the hub matrix
+    printHubMatrix(hubMatrix);
     //setup the data file
     setupDataFile(file);
     // this writes the stats for our agents into the file and then prints the starting matrix into the console

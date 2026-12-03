@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) {
+void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], const int currentTime) {
     //collects the current position of the agent
     Position selectedPosition = {agent->position.x, agent->position.y};
 
@@ -72,18 +72,21 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
     setMatrixValue(agent->position, EMPTY, agentMatrix);
     // Updates the agents position
     agent->position = selectedPosition;
-    //switchTarget(agent);
+    switchTarget(agent, currentTime);
 }
 
 
-void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
+void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, const int currentTime){
     //iterates through the entire given Agent array for the moveAgent function
     for(int index=0;index<POPULATION;index++){
         Agent* agent = &agents[index];
+        if(currentTime - agent->timeAtTargetArrival < RESTING_TIME){
+            continue;
+        }
         if(agent->activeMitigationPolicies.isInQuarantine){
             continue;
         }
-        moveAgent(agent, agentMatrix, hubMatrix);
+        moveAgent(agent, agentMatrix, hubMatrix, currentTime);
     }
 }
 
@@ -144,6 +147,9 @@ void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MA
         setMatrixValue(randomPosition, index, agentMatrix);
         agent->home = randomPosition;
 
+        // Setup time at target arrival
+        agent->timeAtTargetArrival = 0;
+
         agent->activeMitigationPolicies.isInQuarantine = False;
 
         // if the agent is the first one created, then it becomes infected as Patient 0
@@ -157,9 +163,10 @@ void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MA
     }
 }
 
-void switchTarget(Agent* agent) {
+void switchTarget(Agent* agent, const int currentTime) {
     //checks if the Agent has reached it's target
     if (compareTwoPositions(agent->position, agent->target)) {
+        agent->timeAtTargetArrival = currentTime;
         //if it has, then make the currently unused 'hub' into it's new target position
         if (compareTwoPositions(agent->target, agent->hubPosition.position)) {
             agent->target = agent->home;

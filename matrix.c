@@ -32,6 +32,38 @@ void printMatrixValues(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int currentTime
     printf("\n\n");
 }
 
+void printHubMatrix(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
+    if(VISUAL_MODE == False){
+        return;
+    }
+    //prints the current time
+    printf("Hub matrix:\n");
+    // iterates through the y layer of the matrix
+    for(int y=0;y<MATRIX_SIZE_Y;y++){
+        // if it's the first line, it just makes a |, while on other layers it creates a newline before doing so
+        if(y==0){
+            printf("|");
+        } else{
+            printf("\n|");
+        }
+        //iterates through the x layer of the matrix
+        for(int x=0;x<MATRIX_SIZE_X;x++){
+            // gets the current position and checks if there is a hub present,
+            // if not, it prints an empty 'square' and moves on the the next placement
+            Position currentPosition = {x, y};
+            int hubIndex = getMatrixValue(currentPosition, hubMatrix);
+            if(hubIndex == EMPTY){
+                printf("  |");
+                continue;
+            }
+            // Print the hub index
+            printf("%2d|", hubIndex);
+        }
+    }
+    // a double newline is made to make a gap for future printing
+    printf("\n\n");
+}
+
 void printAgentMatrix(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime){
     if(VISUAL_MODE == False){
         return;

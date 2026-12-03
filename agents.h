@@ -2,15 +2,15 @@
 #define AGENTS_H
 #include "defines.h"
 
-void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
+void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], const int currentTime);
 
-void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents);
+void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, const int currentTime);
 
 int calculateMovementRating(Position targetDirection, Position neighborDirection);
 
 Position calculateTargetDirection(Agent* agent);
 
-void switchTarget(Agent* agent);
+void switchTarget(Agent* agent, const int currentTime);
 
 int compareTwoPositions(Position position1, Position position2);
 

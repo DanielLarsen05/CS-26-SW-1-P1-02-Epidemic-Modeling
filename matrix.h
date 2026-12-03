@@ -5,6 +5,8 @@
 
 void printMatrixValues(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int currentTime);
 
+void printHubMatrix(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
+
 void printAgentMatrix(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime);
 
 void resetMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
