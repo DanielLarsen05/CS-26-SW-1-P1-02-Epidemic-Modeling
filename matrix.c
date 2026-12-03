@@ -109,11 +109,11 @@ Position getRandomPosition(){
     return randomPosition;
 }
 
-Position getRandomEmptyPosition(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
+Position getRandomEmptyPosition(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     // takes a random position and checks if it is empty,
     // if it is not empty, it will continue taking a new position until it gets an empty position
     Position randomPosition = getRandomPosition();
-    while(getMatrixValue(randomPosition, agentMatrix) != EMPTY){
+    while(getMatrixValue(randomPosition, agentMatrix) != EMPTY || getMatrixValue(randomPosition, hubMatrix) != EMPTY){
         randomPosition = getRandomPosition();
     }
     return randomPosition;
@@ -170,15 +170,15 @@ int getRecoveredCount(Agent* agents){
 
 int getVaccinatedCount(Agent* agents){
     // initializes a counter, and then checks every agent in the Agent array if they are Vaccinated
-    int VaccinatedCount=0;
+    int vaccinatedCount=0;
     for (int agentIndex=0; agentIndex<POPULATION; agentIndex++) {
         // if the currently measured agent is recovered, it increases the counter by 1
         if (agents[agentIndex].state == VACCINATED){
-            VaccinatedCount++;
+            vaccinatedCount++;
         }
     }
     // and then it returns the number of recovered found in the agent array
-    return VaccinatedCount;
+    return vaccinatedCount;
 }
 
 #endif

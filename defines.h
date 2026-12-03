@@ -6,9 +6,12 @@
 
 #define QuarantineDectetionTime 4 //how long the agents has before they get sent to quarantine.
 
-#define POPULATION 40
-#define MATRIX_SIZE_X 8
-#define MATRIX_SIZE_Y 8
+#define POPULATION 81
+#define MATRIX_SIZE_X 21
+#define MATRIX_SIZE_Y 21
+#define HUB_COUNT 9
+#define HUB_SIZE_X 5
+#define HUB_SIZE_Y 5
 #define TRANSMISSION_RISK_PERCENT 10
 #define TRANSMISSION_RISK_MASK_PERCENT 2
 #define EMPTY -1
@@ -24,7 +27,6 @@
 #define VACCINES_ACTIVE False
 #define QUARANTINE_ACTIVE False
 
-
 typedef enum {
     SUSCEPTIBLE,
     INFECTED,
@@ -38,6 +40,18 @@ typedef struct {
 } Position;
 
 typedef struct {
+    Position position;
+    int sizeX;
+    int sizeY;
+    int index;
+} Hub;
+
+typedef struct {
+    Position position;
+    Hub* hub;
+} HubPosition;
+
+typedef struct {
     int isInQuarantine; // is used as a true/false variable
 } MitigationPolicies;
 
@@ -46,8 +60,8 @@ typedef struct {
     MitigationPolicies activeMitigationPolicies;
     int infectionTime;
     Position position;
-    Position hub1;
-    Position hub2;
+    HubPosition hubPosition;
+    Position home;
     Position target;
 } Agent;
 

@@ -1,0 +1,76 @@
+#ifndef HUB_C
+#define HUB_C
+#include "defines.h"
+#include "matrix.h"
+#include <math.h>
+#include <stdio.h>
+
+void spreadEvenly(Position position, int startIndex, int sizeX, int sizeY, int elementSizeX, int elementSizeY, int elementCount, void* array, void (*function)(Position, int, void*)){
+    int dimensionX = (int) ceil(sqrt((double) elementCount));
+    int dimensionY = ceil((double) elementCount / dimensionX);
+    int spacingX = (sizeX - elementSizeX * dimensionX) / (dimensionX-1);
+    int spacingY = (sizeY - elementSizeY * dimensionY) / (dimensionY-1);
+    int index = startIndex;
+    int y = 0;
+    while(index < elementCount + startIndex){
+        int x = 0;
+        while(index < elementCount + startIndex && x < dimensionX){
+            Position currentPosition;
+            currentPosition.x = x * elementSizeX + x * spacingX + position.x;
+            currentPosition.y = y * elementSizeY + y * spacingY + position.y;
+            function(currentPosition, index, array);
+            x++;
+            index++;
+        }
+        y++;
+    }
+}
+
+void setupAgentHub(Position spawnPosition, int index, void* agents){
+    Agent* agent = &((Agent*)agents)[index];
+    HubPosition* hubPosition = &agent->hubPosition;
+    hubPosition->position = spawnPosition;
+    agent->target = spawnPosition;
+}
+
+void spawnHub(Position spawnPosition, int index, void* hubs){
+    Hub* hub = &((Hub*)hubs)[index];
+    hub->index = index;
+    hub->position = spawnPosition;
+    hub->sizeX = HUB_SIZE_X;
+    hub->sizeY = HUB_SIZE_Y;
+}
+
+void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Hub* hubs, Agent* agents){
+    int agentsPerHub = POPULATION / HUB_COUNT;
+    int agentsRest = POPULATION % HUB_COUNT;
+    emptyMatrix(hubMatrix);
+    Position origin = {0, 0};
+    spreadEvenly(origin, 0, MATRIX_SIZE_X, MATRIX_SIZE_Y, HUB_SIZE_X, HUB_SIZE_Y, HUB_COUNT, hubs, &spawnHub);
+    for(int hubIndex = 0; hubIndex < HUB_COUNT; hubIndex++){
+        Hub* hub = &hubs[hubIndex];
+        Position currentPosition;
+        for(currentPosition.x = hub->position.x; currentPosition.x < hub->position.x + hub->sizeX; currentPosition.x++){
+            for(currentPosition.y = hub->position.y; currentPosition.y < hub->position.y + hub->sizeY; currentPosition.y++){
+                hubMatrix[currentPosition.x][currentPosition.y] = hub->index;
+            }
+        }
+        int currentAgentIndex;
+        int agentCount = agentsPerHub;
+        if(hubIndex < agentsRest){
+            currentAgentIndex = (agentsPerHub+1) * hubIndex;
+            agentCount += 1;
+        }
+        else{
+            currentAgentIndex = (agentsPerHub+1) * agentsRest + agentsPerHub * (hubIndex - agentsRest);
+        }
+        spreadEvenly(hub->position, currentAgentIndex, hub->sizeX, hub->sizeY, 1, 1, agentCount, agents, &setupAgentHub);
+        for(int agentIndex = currentAgentIndex; agentIndex < currentAgentIndex + agentCount; agentIndex++){
+            Agent* agent = &agents[agentIndex];
+            agent->hubPosition.hub = hub;
+        }
+    }
+    printMatrixValues(hubMatrix, 0);
+}
+
+#endif

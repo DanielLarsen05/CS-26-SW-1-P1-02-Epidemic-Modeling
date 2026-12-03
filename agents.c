@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) {
+void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) {
     //collects the current position of the agent
     Position selectedPosition = {agent->position.x, agent->position.y};
 
@@ -36,7 +36,12 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) {
             if(neighborPosition.y < 0 || neighborPosition.y >= MATRIX_SIZE_Y){
                 continue;
             }
+            // Skip positions where there already is an agent present
             if(getMatrixValue(neighborPosition, agentMatrix) != EMPTY){
+                continue;
+            }
+            // Skip positions that is inside a hub the agent does not have access to
+            if(getMatrixValue(neighborPosition, hubMatrix) != EMPTY && getMatrixValue(neighborPosition, hubMatrix) != agent->hubPosition.hub->index){
                 continue;
             }
             // Skip agents own position
@@ -67,18 +72,18 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) {
     setMatrixValue(agent->position, EMPTY, agentMatrix);
     // Updates the agents position
     agent->position = selectedPosition;
-    switchTarget(agent);
+    //switchTarget(agent);
 }
 
 
-void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
+void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
     //iterates through the entire given Agent array for the moveAgent function
     for(int index=0;index<POPULATION;index++){
         Agent* agent = &agents[index];
         if(agent->activeMitigationPolicies.isInQuarantine){
             continue;
         }
-        moveAgent(agent, agentMatrix);
+        moveAgent(agent, agentMatrix, hubMatrix);
     }
 }
 
@@ -127,35 +132,28 @@ Position calculateTargetDirection(Agent* agent) {
 }
 
 
-void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
+void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
     // creates agents until the amount equals the Population cap
     for(int index=0;index<POPULATION;index++){
         // finds a random empty position and instantiates a new agent
-        Position randomPosition = getRandomEmptyPosition(agentMatrix);
-        Agent agent;
+        Position randomPosition = getRandomEmptyPosition(agentMatrix, hubMatrix);
+        Agent* agent = &agents[index];
 
         // start postion
-        agent.position = randomPosition;
-        agent.hub1 = agent.position;
-
-        // andet punkt agenten går i mod
-        agent.hub2 = getRandomPosition();
-        agent.target = agent.hub2;
+        agent->position = randomPosition;
         setMatrixValue(randomPosition, index, agentMatrix);
+        agent->home = randomPosition;
 
-        agent.activeMitigationPolicies.isInQuarantine = False;
+        agent->activeMitigationPolicies.isInQuarantine = False;
 
         // if the agent is the first one created, then it becomes infected as Patient 0
         if(index == 0){
-            agent.state = INFECTED;
-            agent.infectionTime = 0;
+            agent->state = INFECTED;
+            agent->infectionTime = 0;
         } else{
-            agent.state = SUSCEPTIBLE;
-            agent.infectionTime = -1;
+            agent->state = SUSCEPTIBLE;
+            agent->infectionTime = -1;
         }
-
-        // finally places the agent into the Agent array for later use
-        agents[index] = agent;
     }
 }
 
@@ -163,14 +161,13 @@ void switchTarget(Agent* agent) {
     //checks if the Agent has reached it's target
     if (compareTwoPositions(agent->position, agent->target)) {
         //if it has, then make the currently unused 'hub' into it's new target position
-        if (compareTwoPositions(agent->target, agent->hub2)) {
-            agent->target = agent->hub1;
-        } else if (compareTwoPositions(agent->target, agent->hub1)) {
-            agent->target = agent->hub2;
+        if (compareTwoPositions(agent->target, agent->hubPosition.position)) {
+            agent->target = agent->home;
+        } else if (compareTwoPositions(agent->target, agent->home)) {
+            agent->target = agent->hubPosition.position;
         }
     }
 }
-
 
 
 int compareTwoPositions(Position position1, Position position2) {
@@ -267,21 +264,21 @@ void sentToQuarantine(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y
     agent->activeMitigationPolicies.isInQuarantine = True;
 }
 
-void releaseFromQuarantine(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],int agentIndex) {
+void releaseFromQuarantine(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int agentIndex) {
     // insert the agent on a random open space
-    Position randomPosition = getRandomEmptyPosition(agentMatrix);
+    Position randomPosition = getRandomEmptyPosition(agentMatrix, hubMatrix);
     setMatrixValue(randomPosition,agentIndex,agentMatrix);
     agent->position = randomPosition;
     agent->activeMitigationPolicies.isInQuarantine = False;
 }
 
-void runQuarantineProgram(Agent* agents, const int currentTime, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) {
+void runQuarantineProgram(Agent* agents, const int currentTime, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) {
     for(int agentIndex=0;agentIndex<POPULATION;agentIndex++) {
         // checks if they have been out long enough to be quarantined
         Agent* agent = &agents[agentIndex];
         if(agent->activeMitigationPolicies.isInQuarantine){
             if(agent->state == RECOVERED){
-                releaseFromQuarantine(agent,agentMatrix,agentIndex);
+                releaseFromQuarantine(agent, agentMatrix, hubMatrix, agentIndex);
             }
         }else{
             if (agent->state == INFECTED && currentTime - agent->infectionTime >= QuarantineDectetionTime){

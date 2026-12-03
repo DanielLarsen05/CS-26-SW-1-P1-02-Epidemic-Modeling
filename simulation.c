@@ -5,33 +5,48 @@
 #include "matrix.h"
 #include "agents.h"
 #include "input_output.h"
+#include "hub.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <time.h>
 #include <unistd.h>
 
-void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
+void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Hub* hubs, int* currentTime){
     //Check if there is enough space for the amount of agents we want to use
-    if(POPULATION > MATRIX_SIZE_X*MATRIX_SIZE_Y){
-        printf("Population is above total number of elements in the matrix.\n");
+    int matrixSpaces = MATRIX_SIZE_X*MATRIX_SIZE_Y;
+    if(POPULATION > matrixSpaces){
+        printf("There is not enough space for the amount of agents in our matrix. %d/%d\n", matrixSpaces, POPULATION);
+        exit(EXIT_FAILURE);
+    }
+    //Check if there are enough hubs for our agents.
+    int hubSpaces = HUB_SIZE_X*HUB_SIZE_Y*HUB_COUNT;
+    if(hubSpaces < POPULATION){
+        printf("There are not enough hub space for agents. %d/%d\n", hubSpaces, POPULATION);
+        exit(EXIT_FAILURE);
+    }
+    //Check if there is enough space in our matrix for our hubs
+    if(hubSpaces > matrixSpaces){
+        printf("There is not enough space for the hubs in our matrix. %d/%d\n", hubSpaces, matrixSpaces);
         exit(EXIT_FAILURE);
     }
     // sets the current time to 0, completely empties the matrix, and spawns agents into the matrix and Agent array
     *currentTime = 0;
     emptyMatrix(agentMatrix);
     resetMatrix(infectedNeighborCountMatrix);
-    spawnAgents(agentMatrix, agents);
+    spawnHubs(hubMatrix, hubs, agents);
+    spawnAgents(agentMatrix, hubMatrix, agents);
     setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
+    //printAgentMatrix(agentMatrix, agents, *currentTime);
 }
 
-void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
+void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
     // this function moves the simulation forwards by one timestep and accordingly moves the timestep forwards
     srand(time(NULL));
     runRecovery(agents, *currentTime);
     if(QUARANTINE_ACTIVE){
-        runQuarantineProgram(agents,*currentTime, agentMatrix);
+        runQuarantineProgram(agents, *currentTime, agentMatrix, hubMatrix);
     }
-    moveAgents(agentMatrix, agents);
+    moveAgents(agentMatrix, hubMatrix, agents);
     setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
     runTransmissions(infectedNeighborCountMatrix, agents, *currentTime);
     if(VACCINES_ACTIVE){
@@ -40,7 +55,7 @@ void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infect
     *currentTime += TIMESTEP;
 }
 
-void runSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
+void runSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
     double timeSeconds;
     double deltaSeconds;
     //opens the output file to write the results of the simulation into
@@ -60,7 +75,7 @@ void runSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNe
     while(getInfectedCount(agents) > 0 && *currentTime < MAX_SIMULATION_TIMESTEPS){
         timeSeconds = (double) clock() / CLOCKS_PER_SEC;
         // this moves the simulation forwards one step and prints the matrix to console each step
-        iterateSimulation(agentMatrix, infectedNeighborCountMatrix, agents, currentTime);
+        iterateSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, currentTime);
         printAgentMatrix(agentMatrix, agents, *currentTime);
 
         // it then writes the agent data to the output file

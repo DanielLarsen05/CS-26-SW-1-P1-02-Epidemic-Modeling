@@ -6,7 +6,9 @@
 
 int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
 int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
+int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
 Agent agents[POPULATION];
+Hub hubs[HUB_COUNT];
 int currentTime=0;
 
 int main(){
@@ -15,7 +17,7 @@ int main(){
     // it then instantiates the random seed based on the computer clock(?)
     srand(time(NULL));
     // we then do the setup for the simulation before running it to completion
-    setupSimulation(agentMatrix, infectedNeighborCountMatrix, agents, &currentTime);
-    runSimulation(agentMatrix, infectedNeighborCountMatrix, agents, &currentTime);
+    setupSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, hubs, &currentTime);
+    runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, &currentTime);
     return EXIT_SUCCESS;
 }
