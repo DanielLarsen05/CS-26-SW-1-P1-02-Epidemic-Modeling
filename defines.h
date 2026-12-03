@@ -3,9 +3,10 @@
 // for at lave coden mere læsebar og nemmere at holde styr på har vi lavet true and flase til definet variabler
 #define True 1
 #define False 0
+#define EMPTY -1
+#define TIMESTEP 1
 
-#define QuarantineDectetionTime 4 //how long the agents has before they get sent to quarantine.
-
+// Setup simulation
 #define POPULATION 81
 #define MATRIX_SIZE_X 21
 #define MATRIX_SIZE_Y 21
@@ -14,15 +15,18 @@
 #define HUB_SIZE_Y 5
 #define TRANSMISSION_RISK_PERCENT 10
 #define TRANSMISSION_RISK_MASK_PERCENT 2
-#define EMPTY -1
 #define INFECTION_DURATION 10
-#define TIMESTEP 1
 #define MAX_SIMULATION_TIMESTEPS 1000
 #define VACCINATION_START 10 // the timestep where agents get vaccinated
 #define VACCINATION_RATE 2 // how many that can get vaccinated per timestep
+#define QUARANTINE_DETECTION_TIME 4 //how long the agents has before they get sent to quarantine.
 
+
+// Printing
 #define VISUAL_MODE True
 #define PRINT_DELAY 0.5
+
+// Mitigation policies
 #define MASKS_ACTIVE False
 #define VACCINES_ACTIVE False
 #define QUARANTINE_ACTIVE False

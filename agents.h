@@ -26,9 +26,9 @@ int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix
 
 State getInfection(int infectedCount);
 
-void runVaccination(Agent* agents, int currentTime);
+void runVaccination(Agent* agents, const int currentTime);
 
-void sentToQuarantine(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) ;
+void sendToQuarantine(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) ;
 
 void releaseFromQuarantine(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int agentIndex);
 
