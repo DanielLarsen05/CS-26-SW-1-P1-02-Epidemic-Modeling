@@ -22,7 +22,6 @@
 #define VACCINATION_RATE 2 // how many that can get vaccinated per timestep
 #define QUARANTINE_DETECTION_TIME 4 //how long the agents has before they get sent to quarantine.
 
-
 // Printing
 #define VISUAL_MODE True
 #define PRINT_DELAY 0.0

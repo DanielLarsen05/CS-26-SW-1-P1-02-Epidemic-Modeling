@@ -13,17 +13,26 @@ void spreadEvenly(Position position, int startIndex, int sizeX, int sizeY, int e
     if(dimensionX > 1){
         spacingX = (sizeX - elementSizeX * dimensionX) / (dimensionX - 1);
         spacingXRest = (sizeX - elementSizeX * dimensionX) % (dimensionX - 1);
+    } else{
+        spacingX = (sizeX - elementSizeX * dimensionX) / (dimensionX + 1);
+        spacingXRest = (sizeX - elementSizeX * dimensionX) % (dimensionX + 1);
     }
     if(dimensionY > 1){
         spacingY = (sizeY - elementSizeY * dimensionY) / (dimensionY - 1);
         spacingYRest = (sizeY - elementSizeY * dimensionY) % (dimensionY - 1);
+    } else{
+        spacingY = (sizeY - elementSizeY * dimensionY) / (dimensionY + 1);
+        spacingYRest = (sizeY - elementSizeY * dimensionY) % (dimensionY + 1);
     }
     int index = startIndex;
     int y = 0;
     while(index < elementCount + startIndex){
         int x = 0;
         int currentSpacingY;
-        if(y <= spacingYRest){
+        if(dimensionY == 1){
+            currentSpacingY = spacingY;
+        }
+        else if(y <= spacingYRest){
             currentSpacingY = (spacingY + 1) * y;
         } else{
             currentSpacingY = (spacingY + 1) * spacingYRest + spacingY * (y - spacingYRest);
@@ -32,10 +41,17 @@ void spreadEvenly(Position position, int startIndex, int sizeX, int sizeY, int e
             dimensionX = elementRest;
             spacingX = (sizeX - elementSizeX * dimensionX) / (dimensionX - 1);
             spacingXRest = (sizeX - elementSizeX * dimensionX) % (dimensionX - 1);
+        } else if(elementRest == 1 && y == dimensionY - 1){
+            dimensionX = elementRest;
+            spacingX = (sizeX - elementSizeX * dimensionX) / (dimensionX + 1);
+            spacingXRest = (sizeX - elementSizeX * dimensionX) % (dimensionX + 1);
         }
         while(index < elementCount + startIndex && x < dimensionX){
             int currentSpacingX;
-            if(x <= spacingXRest){
+            if(dimensionX == 1){
+                currentSpacingX = spacingX;
+            }
+            else if(x <= spacingXRest){
                 currentSpacingX = (spacingX + 1) * x;
             } else{
                 currentSpacingX = (spacingX + 1) * spacingXRest + spacingX * (x - spacingXRest);
