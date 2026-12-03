@@ -9,15 +9,29 @@ void spreadEvenly(Position position, int startIndex, int sizeX, int sizeY, int e
     int dimensionX = (int) ceil(sqrt((double) elementCount));
     int dimensionY = ceil((double) elementCount / dimensionX);
     int spacingX = (sizeX - elementSizeX * dimensionX) / (dimensionX-1);
+    int spacingXRest = (sizeX - elementSizeX * dimensionX) % (dimensionX-1);
     int spacingY = (sizeY - elementSizeY * dimensionY) / (dimensionY-1);
+    int spacingYRest = (sizeY - elementSizeY * dimensionY) % (dimensionY-1);
     int index = startIndex;
     int y = 0;
     while(index < elementCount + startIndex){
         int x = 0;
+        int currentSpacingY;
+        if(y <= spacingYRest){
+            currentSpacingY = (spacingY+1) * y;
+        } else{
+            currentSpacingY = (spacingY+1) * spacingYRest + spacingY * (y - spacingYRest);
+        }
         while(index < elementCount + startIndex && x < dimensionX){
+            int currentSpacingX;
+            if(x <= spacingXRest){
+                currentSpacingX = (spacingX+1) * x;
+            } else{
+                currentSpacingX = (spacingX+1) * spacingXRest + spacingX * (x - spacingXRest);
+            }
             Position currentPosition;
-            currentPosition.x = x * elementSizeX + x * spacingX + position.x;
-            currentPosition.y = y * elementSizeY + y * spacingY + position.y;
+            currentPosition.x = x * elementSizeX + currentSpacingX + position.x;
+            currentPosition.y = y * elementSizeY + currentSpacingY + position.y;
             function(currentPosition, index, array);
             x++;
             index++;
