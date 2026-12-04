@@ -49,24 +49,35 @@ void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infected
 
 void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
 
-    // This function moves the simulation forward by one timestep and accordingly moves the timestep counter forwards
+    // Creates a random number seed for later use
     srand(time(NULL));
+
+    // Runs recovery for all agents
     runRecovery(agents, *currentTime);
+
+    // If we have Quarantines active in the simulation, it runs the quarantine program
     if(QUARANTINE_ACTIVE){
         runQuarantineProgram(agents, *currentTime, agentMatrix, hubMatrix);
     }
+
+    // Moves agents, Counts how many infected nieghbours each tile has, and then runs transmissions for agents
     moveAgents(agentMatrix, hubMatrix, agents, *currentTime);
     setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
     runTransmissions(infectedNeighborCountMatrix, agents, *currentTime);
+
+    // If we have Quarantines active in the simulation, it runs the quarantine program
     if(VACCINES_ACTIVE){
         runVaccination(agents, *currentTime);
     }
+
+    // Moves the Timestep counter forwards by 1
     *currentTime += TIMESTEP;
 }
 
 void runSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
     double timeSeconds;
     double deltaSeconds;
+    
     // Opens the output file to write the results of the simulation into
     FILE* file = fopen("Output/data.csv", "w");
 
