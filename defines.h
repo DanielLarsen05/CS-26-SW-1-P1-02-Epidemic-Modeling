@@ -7,20 +7,18 @@
 #define TIMESTEP 1
 
 // Setup simulation
-#define POPULATION 81
+#define POPULATION 80
 #define MATRIX_SIZE_X 19
 #define MATRIX_SIZE_Y 19
-#define HUB_COUNT 9
-#define HUB_SIZE_X 5
-#define HUB_SIZE_Y 5
+// Hubs
+    #define HUB_COUNT 20
+    #define HUB_SIZE_X 2
+    #define HUB_SIZE_Y 2
+    #define RESTING_TIME 3 // The amount of time agents will use to rest once they reach their target
 #define TRANSMISSION_RISK_PERCENT 10
 #define TRANSMISSION_RISK_MASK_PERCENT 2
-#define INFECTION_DURATION 10
+#define INFECTION_DURATION 100
 #define MAX_SIMULATION_TIMESTEPS 1000
-#define RESTING_TIME 3 // The amount of time agents will use to rest once they reach their target
-#define VACCINATION_START 10 // the timestep where agents get vaccinated
-#define VACCINATION_RATE 2 // how many that can get vaccinated per timestep
-#define QUARANTINE_DETECTION_TIME 4 //how long the agents has before they get sent to quarantine.
 
 // Printing
 #define VISUAL_MODE True
@@ -30,6 +28,9 @@
 #define MASKS_ACTIVE False
 #define VACCINES_ACTIVE False
 #define QUARANTINE_ACTIVE False
+#define VACCINATION_START 10 // the timestep where agents get vaccinated
+#define VACCINATION_RATE 2 // how many that can get vaccinated per timestep
+#define QUARANTINE_DETECTION_TIME 4 //how long the agents has before they get sent to quarantine.
 
 typedef enum {
     SUSCEPTIBLE,

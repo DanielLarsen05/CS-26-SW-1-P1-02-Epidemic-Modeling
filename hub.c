@@ -25,9 +25,7 @@ void spreadEvenly(Position position, int startIndex, int sizeX, int sizeY, int e
         spacingYRest = (sizeY - elementSizeY * dimensionY) % (dimensionY + 1);
     }
     int index = startIndex;
-    int y = 0;
-    while(index < elementCount + startIndex){
-        int x = 0;
+    for(int y = 0; index < elementCount + startIndex; y++){
         int currentSpacingY;
         if(dimensionY == 1){
             currentSpacingY = spacingY;
@@ -46,7 +44,7 @@ void spreadEvenly(Position position, int startIndex, int sizeX, int sizeY, int e
             spacingX = (sizeX - elementSizeX * dimensionX) / (dimensionX + 1);
             spacingXRest = (sizeX - elementSizeX * dimensionX) % (dimensionX + 1);
         }
-        while(index < elementCount + startIndex && x < dimensionX){
+        for(int x = 0; index < elementCount + startIndex && x < dimensionX; x++){
             int currentSpacingX;
             if(dimensionX == 1){
                 currentSpacingX = spacingX;
@@ -60,10 +58,8 @@ void spreadEvenly(Position position, int startIndex, int sizeX, int sizeY, int e
             currentPosition.x = x * elementSizeX + currentSpacingX + position.x;
             currentPosition.y = y * elementSizeY + currentSpacingY + position.y;
             function(currentPosition, index, array);
-            x++;
             index++;
         }
-        y++;
     }
 }
 
