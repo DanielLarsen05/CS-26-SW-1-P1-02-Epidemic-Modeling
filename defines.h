@@ -57,19 +57,14 @@ typedef struct {
 } HubPosition;
 
 typedef struct {
-    // Is used as a true/false variable
-    int isInQuarantine;
-} MitigationPolicies;
-
-typedef struct {
     State state;
-    MitigationPolicies activeMitigationPolicies;
     int infectionTime;
     int timeAtTargetArrival;
     Position position;
     HubPosition hubPosition;
     Position home;
     Position target;
+    int isInQuarantine;
 } Agent;
 
 #endif
