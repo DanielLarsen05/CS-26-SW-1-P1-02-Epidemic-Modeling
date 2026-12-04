@@ -11,7 +11,7 @@
 #include <time.h>
 #include <unistd.h>
 
-void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Hub* hubs, int* currentTime){
+void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
 
     //calculates the amount of spaces used by hubs and the amount of spaces left in the matrix afterwards
     int hubSpaces = HUB_SIZE_X*HUB_SIZE_Y*HUB_COUNT;
@@ -41,7 +41,7 @@ void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infected
     *currentTime = 0;
     emptyMatrix(agentMatrix);
     resetMatrix(infectedNeighborCountMatrix);
-    spawnHubs(hubMatrix, hubs, agents);
+    spawnHubs(hubMatrix, agents);
     spawnAgents(agentMatrix, hubMatrix, agents);
     setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
     //printAgentMatrix(agentMatrix, agents, *currentTime);

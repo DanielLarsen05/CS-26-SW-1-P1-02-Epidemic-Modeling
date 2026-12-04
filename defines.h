@@ -18,7 +18,7 @@
 #define TRANSMISSION_RISK_PERCENT 10
 #define TRANSMISSION_RISK_MASK_PERCENT 2
 #define INFECTION_DURATION 100
-#define MAX_SIMULATION_TIMESTEPS 1
+#define MAX_SIMULATION_TIMESTEPS 1000
 
 // Printing
 #define VISUAL_MODE True
@@ -45,23 +45,12 @@ typedef struct {
 } Position;
 
 typedef struct {
-    Position position;
-    int sizeX;
-    int sizeY;
-    int index;
-} Hub;
-
-typedef struct {
-    Position position;
-    Hub* hub;
-} HubPosition;
-
-typedef struct {
     State state;
     int infectionTime;
     int timeAtTargetArrival;
     Position position;
-    HubPosition hubPosition;
+    Position hubPosition;
+    int hubIndex;
     Position home;
     Position target;
     int isInQuarantine;

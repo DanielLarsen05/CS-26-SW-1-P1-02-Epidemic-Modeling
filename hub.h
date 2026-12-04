@@ -12,6 +12,6 @@ void setupAgentHub(Position spawnPosition, int index, void* agents);
 
 void spawnHub(Position spawnPosition, int index, void* hubs);
 
-void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Hub* hubs, Agent* agents);
+void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents);
 
 #endif

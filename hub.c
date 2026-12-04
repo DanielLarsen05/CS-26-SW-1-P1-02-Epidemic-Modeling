@@ -79,43 +79,40 @@ void spreadEvenly(Position position, int startIndex, int sizeX, int sizeY, int e
 }
 
 // Sets up the hub to the Agent
-void setupAgentHub(Position spawnPosition, int index, void* agents){
+void setupAgentHub(Position hubPosition, int index, void* agents){
     Agent* agent = &((Agent*)agents)[index];
-    HubPosition* hubPosition = &agent->hubPosition;
-    hubPosition->position = spawnPosition;
-    agent->target = spawnPosition;
+    agent->hubPosition = hubPosition;
+    agent->target = hubPosition;
 }
 
 // Creates a hub inside the hubs array
 void spawnHub(Position spawnPosition, int index, void* hubs){
-    Hub* hub = &((Hub*)hubs)[index];
-    hub->index = index;
-    hub->position = spawnPosition;
-    hub->sizeX = HUB_SIZE_X;
-    hub->sizeY = HUB_SIZE_Y;
+    Position* hub = &((Position*)hubs)[index];
+    *hub = spawnPosition;
 }
 
 // Spawns all hubs using the spreadEvenly() function and assigns agents to each hub using the spreadEvenly() function
-void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Hub* hubs, Agent* agents){
+void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
     // Find out how many agents should be included in each hub
     int agentsPerHub = POPULATION / HUB_COUNT;
     // Find out how many leftover agents there would be
     int agentsRest = POPULATION % HUB_COUNT;
     // Empty the hubMatrix
     emptyMatrix(hubMatrix);
+    Position hubs[HUB_COUNT];
     // Spawn hubs using spreadEvenly from position (0, 0)
     Position origin = {0, 0};
     spreadEvenly(origin, 0, MATRIX_SIZE_X, MATRIX_SIZE_Y, HUB_SIZE_X, HUB_SIZE_Y, HUB_COUNT, hubs, &spawnHub);
     // After all hubs have been created loop through them to setup hubMatrix and which agents should have which positions in which hubs
     for(int hubIndex = 0; hubIndex < HUB_COUNT; hubIndex++){
         // Get the current hub
-        Hub* hub = &hubs[hubIndex];
+        Position hub = hubs[hubIndex];
         // Loop through all positions included in the hub
         Position currentPosition;
-        for(currentPosition.x = hub->position.x; currentPosition.x < hub->position.x + hub->sizeX; currentPosition.x++){
-            for(currentPosition.y = hub->position.y; currentPosition.y < hub->position.y + hub->sizeY; currentPosition.y++){
+        for(currentPosition.x = hub.x; currentPosition.x < hub.x + HUB_SIZE_X; currentPosition.x++){
+            for(currentPosition.y = hub.y; currentPosition.y < hub.y + HUB_SIZE_Y; currentPosition.y++){
                 // Set hubMatrix in the currentPosition to be equal to the current hubs index
-                hubMatrix[currentPosition.x][currentPosition.y] = hub->index;
+                hubMatrix[currentPosition.x][currentPosition.y] = hubIndex;
             }
         }
         // Find out which agent we should have reached and how many to add to the currentHub
@@ -130,11 +127,11 @@ void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Hub* hubs, Agent* ag
             currentAgentIndex = (agentsPerHub+1) * agentsRest + agentsPerHub * (hubIndex - agentsRest);
         }
         // Setup agents hub positions with spreadEvenly()
-        spreadEvenly(hub->position, currentAgentIndex, hub->sizeX, hub->sizeY, 1, 1, agentCount, agents, &setupAgentHub);
+        spreadEvenly(hub, currentAgentIndex, HUB_SIZE_X, HUB_SIZE_Y, 1, 1, agentCount, agents, &setupAgentHub);
         // Finally set the agents hub to the currentHub
         for(int agentIndex = currentAgentIndex; agentIndex < currentAgentIndex + agentCount; agentIndex++){
             Agent* agent = &agents[agentIndex];
-            agent->hubPosition.hub = hub;
+            agent->hubIndex = hubIndex;
         }
     }
 }

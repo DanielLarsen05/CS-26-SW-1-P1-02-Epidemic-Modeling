@@ -45,7 +45,7 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
             }
 
             // Skips positions inside hubs the agent does not have access to
-            if(getMatrixValue(neighborPosition, hubMatrix) != EMPTY && getMatrixValue(neighborPosition, hubMatrix) != agent->hubPosition.hub->index){
+            if(getMatrixValue(neighborPosition, hubMatrix) != EMPTY && getMatrixValue(neighborPosition, hubMatrix) != agent->hubIndex){
                 continue;
             }
 
@@ -172,10 +172,10 @@ void switchTarget(Agent* agent, const int currentTime) {
         agent->timeAtTargetArrival = currentTime;
 
         // If it has, then make the currently unused 'hub' into its new target position
-        if (compareTwoPositions(agent->target, agent->hubPosition.position)) {
+        if (compareTwoPositions(agent->target, agent->hubPosition)) {
             agent->target = agent->home;
         } else if (compareTwoPositions(agent->target, agent->home)) {
-            agent->target = agent->hubPosition.position;
+            agent->target = agent->hubPosition;
         }
     }
 }
