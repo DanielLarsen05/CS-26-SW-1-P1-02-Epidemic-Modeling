@@ -16,6 +16,7 @@ int main(){
     //and start the simulation timer
     // it then instantiates the random seed based on the computer clock(?)
     srand(time(NULL));
+
     // we then do the setup for the simulation before running it to completion
     setupSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, hubs, &currentTime);
     runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, &currentTime);
