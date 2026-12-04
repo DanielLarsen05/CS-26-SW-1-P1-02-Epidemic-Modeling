@@ -10,7 +10,7 @@
 #define POPULATION 80
 #define MATRIX_SIZE_X 19
 #define MATRIX_SIZE_Y 19
-// Hubs
+    // Hubs
     #define HUB_COUNT 20
     #define HUB_SIZE_X 2
     #define HUB_SIZE_Y 2
