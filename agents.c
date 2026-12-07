@@ -102,27 +102,10 @@ void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MAT
 double calculateMovementRating(Position targetDirection, Position neighborDirection) {
     // Use formula cosine similarity and shift the range from (-1, 1) to (0, 2)
     double scalarProduct = targetDirection.x * neighborDirection.x + targetDirection.y * neighborDirection.y;
-    double neighborDirectionLength = sqrt(abs(neighborDirection.x) + abs(neighborDirection.y));
-    double targetDirectionLength = sqrt(abs(targetDirection.x) + abs(targetDirection.y));
+    double neighborDirectionLength = sqrt(pow(neighborDirection.x, 2.0) + pow(neighborDirection.y, 2.0));
+    double targetDirectionLength = sqrt(pow(targetDirection.x, 2.0) + pow(targetDirection.y, 2.0));
     double movementRating = scalarProduct / (neighborDirectionLength * targetDirectionLength) + 1;
     // Return the rating
-    return movementRating;
-
-    // Adds 1 for each matching direction
-    // Subtracts 1 for each opposite direction
-
-    if(targetDirection.y == neighborDirection.y){
-        movementRating += 1;
-    } else if (targetDirection.y == -neighborDirection.y){
-        movementRating -= 1;
-    }
-
-    if(targetDirection.x == neighborDirection.x){
-        movementRating += 1;
-    } else if(targetDirection.x == -neighborDirection.x){
-        movementRating -= 1;
-    }
-
     return movementRating;
 }
 
@@ -131,21 +114,7 @@ Position calculateTargetDirection(Agent* agent) {
     // Finds the difference between the agent's current position and the target position
     int diffX = agent->target.x - agent->position.x;
     int diffY = agent->target.y - agent->position.y;
-    Position targetDiff = {diffX, diffY};
-    Position targetDirection = {0, 0};
-
-    // Calculates target direction
-    if (targetDiff.x > 0) {
-        targetDirection.x = 1;
-    } else if (targetDiff.x < 0) {
-        targetDirection.x = -1;
-    }
-
-    if (targetDiff.y > 0) {
-        targetDirection.y = 1;
-    } else if (targetDiff.y < 0) {
-        targetDirection.y = -1;
-    }
+    Position targetDirection = {diffX, diffY};
     return targetDirection;
 }
 
