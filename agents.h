@@ -6,7 +6,7 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
 
 void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, const int currentTime);
 
-int calculateMovementRating(Position targetDirection, Position neighborDirection);
+double calculateMovementRating(Position targetDirection, Position neighborDirection);
 
 Position calculateTargetDirection(Agent* agent);
 

@@ -10,7 +10,7 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
     // Collects the current position of the agent
     Position selectedPosition = {agent->position.x, agent->position.y};
 
-    int selectedMovementRating = -1;
+    double selectedMovementRating = -1;
 
     // Calculates target direction
     Position targetDirection = calculateTargetDirection(agent);
@@ -36,6 +36,10 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
                 continue;
             }
             if(neighborPosition.y < 0 || neighborPosition.y >= MATRIX_SIZE_Y){
+                continue;
+            }
+
+            if(compareTwoPositions(agent->previousPosition, neighborPosition)){
                 continue;
             }
 
@@ -72,6 +76,7 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
     setMatrixValue(agent->position, EMPTY, agentMatrix);
 
     // Updates the agent's position
+    agent->previousPosition = agent->position;
     agent->position = selectedPosition;
     switchTarget(agent, currentTime);
 }
@@ -93,8 +98,14 @@ void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MAT
 }
 
 
-int calculateMovementRating(Position targetDirection, Position neighborDirection) {
-    int movementRating = 2;
+double calculateMovementRating(Position targetDirection, Position neighborDirection) {
+    // Use formula cosine similarity and shift the range from (-1, 1) to (0, 2)
+    double scalarProduct = targetDirection.x * neighborDirection.x + targetDirection.y * neighborDirection.y;
+    double neighborDirectionLength = sqrt(abs(neighborDirection.x) + abs(neighborDirection.y));
+    double targetDirectionLength = sqrt(abs(targetDirection.x) + abs(targetDirection.y));
+    double movementRating = scalarProduct / (neighborDirectionLength * targetDirectionLength) + 1;
+    // Return the rating
+    return movementRating;
 
     // Adds 1 for each matching direction
     // Subtracts 1 for each opposite direction
@@ -147,6 +158,7 @@ void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MA
 
         // Creates starting position
         agent->position = randomPosition;
+        agent->previousPosition = randomPosition;
         setMatrixValue(randomPosition, index, agentMatrix);
         agent->home = randomPosition;
 

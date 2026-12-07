@@ -15,7 +15,7 @@
     #define HUB_SIZE_X 2
     #define HUB_SIZE_Y 2
     #define RESTING_TIME 3 // The amount of time agents will use to rest once they reach their target
-#define TRANSMISSION_RISK_PERCENT 10
+#define TRANSMISSION_RISK_PERCENT 0
 #define TRANSMISSION_RISK_MASK_PERCENT 2
 #define INFECTION_DURATION 100
 #define MAX_SIMULATION_TIMESTEPS 1000
@@ -49,6 +49,7 @@ typedef struct {
     int infectionTime;
     int timeAtTargetArrival;
     Position position;
+    Position previousPosition;
     Position hubPosition;
     int hubIndex;
     Position home;
