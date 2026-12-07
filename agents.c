@@ -38,7 +38,8 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
             if(neighborPosition.y < 0 || neighborPosition.y >= MATRIX_SIZE_Y){
                 continue;
             }
-
+            
+            // Skips the position the agent was in previously to prevent an endless cycle of back and forth
             if(compareTwoPositions(agent->previousPosition, neighborPosition)){
                 continue;
             }
