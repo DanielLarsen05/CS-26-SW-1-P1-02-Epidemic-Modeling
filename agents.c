@@ -85,7 +85,7 @@ void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MAT
         if(currentTime - agent->timeAtTargetArrival < RESTING_TIME){
             continue;
         }
-        if(agent->isInQuarantine){
+        if(compareTwoPositions(agent->target, agent->home) && agent->isInQuarantine){
             continue;
         }
         moveAgent(agent, agentMatrix, hubMatrix, currentTime);
@@ -209,19 +209,16 @@ void runTransmissions(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE
     // Iterates through the entire agent array
     for(int agentIndex=0;agentIndex<POPULATION;agentIndex++){
         Agent* agent = &agents[agentIndex];
-        if(agent->isInQuarantine){
+        // Skip if the agent is not susceptible
+        if(agent->state != SUSCEPTIBLE){
             continue;
         }
+        int infectedCount = getInfectedNeighborCount(agent, infectedNeighborCountMatrix);
+        agent->state = getInfection(infectedCount);
 
-        // Checks if the agent is susceptible
-        if(agent->state == SUSCEPTIBLE){
-            int infectedCount = getInfectedNeighborCount(agent, infectedNeighborCountMatrix);
-            agent->state = getInfection(infectedCount);
-
-            // If the agent becomes infected, assign the current time as the infection time
-            if(agent->state == INFECTED) {
-                agent->infectionTime = currentTime;
-            }
+        // If the agent becomes infected, assign the current time as the infection time
+        if(agent->state == INFECTED) {
+            agent->infectionTime = currentTime;
         }
     }
 }
@@ -237,6 +234,10 @@ void setInfectedNeighborCount(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MAT
         // Defines an agent for use, skipping it if it isn't infected
         Agent agent = agents[agentIndex];
         if(agent.state != INFECTED){
+            continue;
+        }
+        // If the agent is in quarantine and home, they shouldn't be able to infect others
+        if(compareTwoPositions(agent.target, agent.home) && agent.isInQuarantine){
             continue;
         }
 
@@ -294,25 +295,19 @@ State getInfection(int infectedCount){
     }
 }
 
-void sendToQuarantine(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) {
-
-    // Removes the agent from the matrix
-    setMatrixValue(agent->position,EMPTY, agentMatrix);
+void sendToQuarantine(Agent* agent) {
+    // Set the agent in quarantine
     agent->isInQuarantine = True;
+    // Send them home
+    agent->target = agent->home;
 }
 
-void releaseFromQuarantine(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int agentIndex) {
-
-    // Grabs a random empty position from the agent matrix
-    Position randomPosition = getRandomEmptyPosition(agentMatrix, hubMatrix);
-
-    // Places the agent at the empty position and frees them from quarantine
-    setMatrixValue(randomPosition,agentIndex,agentMatrix);
-    agent->position = randomPosition;
+void releaseFromQuarantine(Agent* agent) {
+    // Remove agent from quarantine
     agent->isInQuarantine = False;
 }
 
-void runQuarantineProgram(Agent* agents, const int currentTime, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) {
+void runQuarantineProgram(Agent* agents, const int currentTime) {
 
     // Iterates through the Agent array
     for(int agentIndex=0;agentIndex<POPULATION;agentIndex++) {
@@ -322,12 +317,12 @@ void runQuarantineProgram(Agent* agents, const int currentTime, int agentMatrix[
         if(agent->isInQuarantine){
             // If the agent is in quarantine and they have since recovered, release the agent from quarantine
             if(agent->state == RECOVERED){
-                releaseFromQuarantine(agent, agentMatrix, hubMatrix, agentIndex);
+                releaseFromQuarantine(agent);
             }
         }else{
             // if the agent is not in quarantine and has been infected for enough time, put them in quarantine
             if (agent->state == INFECTED && currentTime - agent->infectionTime >= QUARANTINE_DETECTION_TIME){
-                sendToQuarantine(agent, agentMatrix);
+                sendToQuarantine(agent);
             }
         }
     }

@@ -22,7 +22,7 @@
 
 // Printing
 #define VISUAL_MODE True
-#define PRINT_DELAY 0.0
+#define PRINT_DELAY 0.5
 
 // Mitigation policies
 #define MASKS_ACTIVE False

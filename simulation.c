@@ -57,7 +57,7 @@ void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infect
 
     // If we have Quarantines active in the simulation, it runs the quarantine program
     if(QUARANTINE_ACTIVE){
-        runQuarantineProgram(agents, *currentTime, agentMatrix, hubMatrix);
+        runQuarantineProgram(agents, *currentTime);
     }
 
     // Moves agents, Counts how many infected nieghbours each tile has, and then runs transmissions for agents

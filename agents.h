@@ -28,10 +28,10 @@ State getInfection(int infectedCount);
 
 void runVaccination(Agent* agents, const int currentTime);
 
-void sendToQuarantine(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]) ;
+void sendToQuarantine(Agent* agent) ;
 
-void releaseFromQuarantine(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int agentIndex);
+void releaseFromQuarantine(Agent* agent);
 
-void runQuarantineProgram(Agent* agents, const int currentTime, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
+void runQuarantineProgram(Agent* agents, const int currentTime);
 
 #endif
