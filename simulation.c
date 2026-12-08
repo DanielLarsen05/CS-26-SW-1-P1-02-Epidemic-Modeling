@@ -41,7 +41,7 @@ void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infected
     //printAgentMatrix(agentMatrix, agents, *currentTime);
 }
 
-void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
+void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime, int *RecoveredCountLastRound, int *infectedCountLastRound){
     // This function moves the simulation forward by one timestep and accordingly moves the timestep forwards
     srand(time(NULL));
     runRecovery(agents, *currentTime);
@@ -54,6 +54,8 @@ void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infect
     if(VACCINES_ACTIVE){
         runVaccination(agents, *currentTime);
     }
+    *infectedCountLastRound = getInfectedCount(agents); // denne skal være i slutning af en simulations timestep for at have infectionCount fra sidste timestep
+    *RecoveredCountLastRound = getRecoveredCount(agents); // denne skal være i slutning af en simulations timestep for at have RecoveredCount fra sidste timestep
     *currentTime += TIMESTEP;
 }
 

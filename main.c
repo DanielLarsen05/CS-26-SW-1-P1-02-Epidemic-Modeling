@@ -10,6 +10,16 @@ int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
 Agent agents[POPULATION];
 Hub hubs[HUB_COUNT];
 int currentTime=0;
+int currentInfectedHigh = 0;
+int infectedCountThisRound = 0;
+int infectedCountLastRound = 0;
+int RecoveredCountThisRound = 0;
+int RecoveredCountLastRound = 0;
+int basicReproductionNumber = 0;
+int timeSinceLastInfected = 0;
+int totalAmountOfInfected = 0;
+int averageAmountOfInfected = 0;
+
 
 int main(){
     //define the matrix size for our simulations, create the array needed for our Agent management,
