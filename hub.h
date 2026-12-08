@@ -2,7 +2,7 @@
 #define HUB_H
 #include "defines.h"
 
-void findSpacing(int size, int elementSize, int dimension, int* spacing, int* spacingRest);
+void findSpacingBetweenElements(int size, int elementSize, int dimension, int* spacing, int* spacingRest);
 
 void findCurrentSpacing(int position, int spacing, int spacingRest, int dimension, int* currentSpacing);
 
