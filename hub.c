@@ -46,13 +46,9 @@ void spreadEvenly(
     void* array,
     void (*function)(Position, int, void*)
 ){
-    /* Find the dimensions of our grid of elements by taking the square root of elementCount
-       Example could be 3x3 for 9 elements */
+    // Width: Number of columns needed to fit all elements, rounded up
     int dimensionX = (int) ceil(sqrt((double) elementCount));
-    /* DimensionY will be how many rows of size dimensionX we can make from the number of total elements.
-       Example could be that we have 5 elements total, so our dimensionX would be ceil(sqrt(5)) = 3
-       then we see how many rows we can create from that with ceil(5/3) = 2 
-       so the dimensions end up being 3x2 */
+    // Height: Number of rows needed to fit all elements, rounded up
     int dimensionY = ceil((double) elementCount / dimensionX);
     // Find how many elements exists on the last row
     int elementRest = elementCount % dimensionX;
