@@ -97,7 +97,7 @@ void runSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNe
     printDataToFile(file, agents);
     printAgentMatrix(agentMatrix, agents, *currentTime);
 
-    // This is the main loop of the simulation, at the end of the while loop it tests if there are infected left
+    // This is the main loop of the simulation, at the end of every loop it tests if there are infected left
     // If there are no infected left, or if the simulation has hit the max timesteps, the simulation ends
     while(getInfectedCount(agents) > 0 && *currentTime < MAX_SIMULATION_TIMESTEPS){
         timeSeconds = (double) clock() / CLOCKS_PER_SEC;
