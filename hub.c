@@ -66,10 +66,9 @@ void spreadEvenly(
 
         // If there is a different amount of elements on the last row, change spacing according to this new number of elements
         if(elementsOnLastRow > 0 && row == elementsPerColumn - 1){
+            findSpacingBetweenElements(areaWidth, elementWidth, elementsOnLastRow, &columnSpacing, &columnSpacingRest);
             if (elementsOnLastRow == 1) {
                 sumOfPreviousColumnSpacing = columnSpacing;
-            } else {
-                findSpacingBetweenElements(areaWidth, elementWidth, elementsOnLastRow, &columnSpacing, &columnSpacingRest);
             }
         }
 
@@ -87,7 +86,7 @@ void spreadEvenly(
             indexElement++;
 
             // Calculate if next hub needs 1 extra spacing
-            if (column <= columnSpacingRest) {
+            if (column < columnSpacingRest) {
                 sumOfPreviousColumnSpacing = sumOfPreviousColumnSpacing + columnSpacing + 1;
             }
             else {
@@ -95,7 +94,7 @@ void spreadEvenly(
             }
         }
 
-        if (row <= rowSpacingRest) {
+        if (row < rowSpacingRest) {
             sumOfPreviousRowSpacing = sumOfPreviousRowSpacing + rowSpacing + 1;
         }
         else {
@@ -130,18 +129,19 @@ void distributeHubPositions(Agent* agents, Position* hubs){
         int agentCount = agentsPerHub + hasExtra;
 
         // Determine location of first agent per hub
+        int firstAgentInHub;
         if (hasExtra) {
-            int firstAgentInHub = hubIndex * agentsPerHub + hubIndex;
+            firstAgentInHub = hubIndex * agentsPerHub + hubIndex;
         } else {
-            int firstAgentInHub = hubIndex * agentsPerHub + agentsRest;
+            firstAgentInHub = hubIndex * agentsPerHub + agentsRest;
         }
 
         // Distribute agent's target in a hub
         Position hubStartPosition = hubs[hubIndex];
-        agentSizeX = 1;
-        agentSizeY = 1;
+        int agentSizeX = 1;
+        int agentSizeY = 1;
 
-        spreadEvenly(hubs[hubIndex], firstAgentInHub, HUB_SIZE_X, HUB_SIZE_Y, agentSize, agentSize, agentCount, agents, &setupAgentHub);
+        spreadEvenly(hubs[hubIndex], firstAgentInHub, HUB_SIZE_X, HUB_SIZE_Y, agentSizeX, agentSizeY, agentCount, agents, &setupAgentHub);
 
         // Set an agent's belinging to hub index
         for (int agentIndex = firstAgentInHub; agentIndex < firstAgentInHub + agentCount; agentIndex++) {
