@@ -36,15 +36,15 @@ void runQuarantineProgram(Agent* agents, const int currentTime, int agentMatrix[
 
 void highestAmountOfInfected(int* currentInfectedHigh, Agent *agents);
 
-void amountOfInfectedThisRound(int* infectedCountThisRound, Agent *agents, int *infectedCountLastRound);
+int amountOfInfectedThisRound(Agent *agents, int* infectedCounts, int* recoveredCounts, int currentTime);
 
-void amountOfRecoveredThisRound(int* RecoveredCountThisRound, Agent *agents, int *RecoveredCountLastRound);
+int amountOfRecoveredThisRound(Agent *agents, int recoveredCountLastRound);
 
-void basicReproductionNumber(int *RecoveredCountThisRound, int *infectedCountThisRound,int *basicReproductionNumber);
+double basicReproductionNumber(Agent *agents, int* infectedCounts, int* recoveredCounts, int currentTime);
 
 void turnBetweenGettingInfected(int *timeSinceLastInfected, int *infectedCountThisRound);
 
-void medianOverTimesteps(int *InfectedPerTimesteps[MAX_SIMULATION_TIMESTEPS], int *infectedCountThisRound, int currentTime,Agent *agent, int *medianOfInfected);
+void medianOverTimesteps(int *infectedPerTimesteps[MAX_SIMULATION_TIMESTEPS], int *infectedCountThisRound, int currentTime,Agent *agent, int *medianOfInfected);
 
 void averageOverTimesteps(int *infectedCountThisRound, int *totalAmountOfInfected,int *averageAmountOfInfected, Agent *agent, int currentTime);
 #endif

@@ -319,24 +319,41 @@ void runVaccination(Agent* agents, const int currentTime) {
 }
 // checks the infected to find the highest amount
 void highestAmountOfInfected(int* currentInfectedHigh, Agent *agents) {
-    int infectedCount=getInfectedCount(agents);
+    int infectedCount = getInfectedCount(agents);
     if (infectedCount > *currentInfectedHigh) {*currentInfectedHigh = infectedCount;}
 }
 // checks the difference between this time step and last time step in amount of infected
-void amountOfInfectedThisRound(int* infectedCountThisRound, Agent *agents, int *infectedCountLastRound) {
-    int infectedCount=getInfectedCount(agents);
-    if (infectedCount > *infectedCountLastRound) {*infectedCountThisRound = infectedCount - *infectedCountLastRound;}
-    else {*infectedCountThisRound = 0;}
+int amountOfInfectedThisRound(Agent *agents, int* infectedCounts, int* recoveredCounts, int currentTime) {
+    int infectedCount = infectedCounts[currentTime];
+    int newRecovered = recoveredCounts[currentTime] - recoveredCounts[currentTime-1];
+    int infectedCountLastRound = infectedCounts[currentTime-1];
+    return infectedCount + newRecovered - infectedCountLastRound;
 }
 // checks the difference between this time step and last time step in amount of recovered
-void amountOfRecoveredThisRound(int* RecoveredCountThisRound, Agent *agents, int *RecoveredCountLastRound) {
-    int RecoveredCount=getRecoveredCount(agents);
-    if (RecoveredCount > *RecoveredCountLastRound) {*RecoveredCountThisRound = RecoveredCount - *RecoveredCountLastRound;}
-    else {*RecoveredCountThisRound = 0;}
+int amountOfRecoveredThisRound(Agent *agents, int recoveredCountLastRound) {
+    int RecoveredCount = getRecoveredCount(agents);
+    return RecoveredCount - recoveredCountLastRound;
 }
 // caculate the basic repoduction number
-void basicReproductionNumber(int *RecoveredCountThisRound, int *infectedCountThisRound,int *basicReproductionNumber) {
-    *basicReproductionNumber = *infectedCountThisRound / *RecoveredCountThisRound;
+double basicReproductionNumber(Agent *agents, int* infectedCounts, int* recoveredCounts, int currentTime) {
+    int sumOfPreviousNewInfected = 0;
+    int sumOfPreviousTotalInfected = 0;
+    int timestepsToGoThrough = INFECTION_DURATION/5;
+    int startingTimestep = currentTime - timestepsToGoThrough;
+    if(startingTimestep <= 0){
+        return 0;
+    }
+    for(int timestep = startingTimestep; timestep <= currentTime; timestep++){
+        int newInfected = amountOfInfectedThisRound(agents, infectedCounts, recoveredCounts, timestep);
+        sumOfPreviousNewInfected += newInfected;
+        sumOfPreviousTotalInfected += infectedCounts[timestep];
+    }
+    double averageNewInfections = (double) sumOfPreviousNewInfected / timestepsToGoThrough;
+    double averageTotalInfected = (double) sumOfPreviousTotalInfected / timestepsToGoThrough;
+    double reproductionNumber = averageNewInfections / averageTotalInfected * INFECTION_DURATION;
+    //printf("sum of new I = %d sum of I = %d\n", sumOfPreviousNewInfected, sumOfPreviousTotalInfected);
+    //printf("R0 = %lf avg new I = %lf avg I = %lf\n", reproductionNumber, averageNewInfections, averageTotalInfected);
+    return reproductionNumber;
 }
 // if there is a break in the amount of infected it will display it
 void turnBetweenGettingInfected(int *timeSinceLastInfected, int *infectedCountThisRound) {
@@ -344,11 +361,13 @@ void turnBetweenGettingInfected(int *timeSinceLastInfected, int *infectedCountTh
     else {timeSinceLastInfected = 0;}
 }
 // finder medianen
-void medianOverTimesteps(int *InfectedPerTimesteps[MAX_SIMULATION_TIMESTEPS], int *infectedCountThisRound, int currentTime,Agent *agent, int *medianOfInfected){
-    *InfectedPerTimesteps[currentTime] = *infectedCountThisRound;
+void medianOverTimesteps(int *infectedPerTimesteps[MAX_SIMULATION_TIMESTEPS], int *infectedCountThisRound, int currentTime,Agent *agent, int *medianOfInfected){
+    *infectedPerTimesteps[currentTime] = *infectedCountThisRound;
     if (currentTime == MAX_SIMULATION_TIMESTEPS || getInfectedCount(agent) == 0) {
-        if (*InfectedPerTimesteps[currentTime/2] % 2 != 0) {
-            *medianOfInfected = (*InfectedPerTimesteps[currentTime/2] + *InfectedPerTimesteps[currentTime/2]) / 2;
+        if (*infectedPerTimesteps[currentTime/2] % 2 != 0) {
+            *medianOfInfected = (*infectedPerTimesteps[currentTime/2] + *infectedPerTimesteps[currentTime/2]) / 2;
+        } else{
+            *medianOfInfected = *infectedPerTimesteps[currentTime/2];
         }
     }
 }

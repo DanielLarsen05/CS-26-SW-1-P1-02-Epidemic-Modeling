@@ -7,21 +7,21 @@
 #define TIMESTEP 1
 
 // Setup simulation
-#define POPULATION 80
-#define MATRIX_SIZE_X 19
-#define MATRIX_SIZE_Y 19
+#define POPULATION 3000
+#define MATRIX_SIZE_X 100
+#define MATRIX_SIZE_Y 100
     // Hubs
-    #define HUB_COUNT 20
-    #define HUB_SIZE_X 2
-    #define HUB_SIZE_Y 2
+    #define HUB_COUNT 30
+    #define HUB_SIZE_X 10
+    #define HUB_SIZE_Y 10
     #define RESTING_TIME 3 // The amount of time agents will use to rest once they reach their target
-#define TRANSMISSION_RISK_PERCENT 10
+#define TRANSMISSION_RISK_PERCENT 1
 #define TRANSMISSION_RISK_MASK_PERCENT 2
-#define INFECTION_DURATION 100
-#define MAX_SIMULATION_TIMESTEPS 1000
+#define INFECTION_DURATION 500
+#define MAX_SIMULATION_TIMESTEPS 100000
 
 // Printing
-#define VISUAL_MODE True
+#define VISUAL_MODE False
 #define PRINT_DELAY 0.0
 
 // Mitigation policies
