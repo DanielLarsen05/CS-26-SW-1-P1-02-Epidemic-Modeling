@@ -8,11 +8,13 @@
 void findSpacingBetweenElements(int size, int elementSize, int dimension, int* spacing, int* spacingRest){
     // Spacing is calculated by getting the total amount of spacing and dividing that with the number of spacings we want
     // Spacing rest is how much spacing is left after the division and would need to be distributed later
+
     // If dimension is 1 we would like to center it by having 2 spacings one on each side of the element
     if(dimension == 1){
         *spacing = (size - elementSize * dimension) / 2;
         *spacingRest = (size - elementSize * dimension) % 2;
-    // If dimension is above 1, we want dimension - 1 spacings between the elements
+
+        // If dimension is above 1, we want dimension - 1 spacings between the elements
     } else{
         *spacing = (size - elementSize * dimension) / (dimension - 1);
         *spacingRest = (size - elementSize * dimension) % (dimension - 1);
@@ -103,7 +105,7 @@ void spreadEvenly(
     }
 }
 
-// Sets up the hub to the Agent
+// Assigns a hub to an agent
 void setupAgentHub(Position hubPosition, int index, void* agents){
     Agent* agent = &((Agent*)agents)[index];
     agent->hubPosition = hubPosition;
@@ -119,9 +121,10 @@ void setHubStartPosition(Position startPosition, int index, void* hubs){
 // Distributes agents between hubs
 void distributeHubPositions(Agent* agents, Position* hubs){
     int agentsPerHub = POPULATION / HUB_COUNT;
+
+    // Find out how many leftover agents there would be
     int agentsRest = POPULATION % HUB_COUNT;
-
-
+    
     for(int hubIndex = 0; hubIndex < HUB_COUNT; hubIndex++){
 
         // Determine if hub needs 1 more agent
@@ -152,6 +155,7 @@ void distributeHubPositions(Agent* agents, Position* hubs){
 
 // Spawns all hubs using the spreadEvenly() function and assigns agents to each hub using the spreadEvenly() function
 void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
+
     // Initialize the hubMatrix by setting all elements to EMPTY
     emptyMatrix(hubMatrix);
 
@@ -170,17 +174,21 @@ void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
         hubs,
         &setHubStartPosition
     );
+
     // After all hubs have been created loop through them to setup hubMatrix
     for(int hubIndex = 0; hubIndex < HUB_COUNT; hubIndex++){
+
         // Get the current hub
         Position hubStartPosition = hubs[hubIndex];
         Position hubEndPosition;
         hubEndPosition.x = hubStartPosition.x + HUB_SIZE_X;
         hubEndPosition.y = hubStartPosition.y + HUB_SIZE_Y;
+
         // Write hubIndexes into the hubMatrix
         Position currentPositionInHub;
         for(currentPositionInHub.x = hubStartPosition.x; currentPositionInHub.x < hubEndPosition.x; currentPositionInHub.x++){
             for(currentPositionInHub.y = hubStartPosition.y; currentPositionInHub.y < hubEndPosition.y; currentPositionInHub.y++){
+
                 // Set hubMatrix in the currentPosition to be equal to the current hubs index
                 hubMatrix[currentPositionInHub.x][currentPositionInHub.y] = hubIndex;
             }
