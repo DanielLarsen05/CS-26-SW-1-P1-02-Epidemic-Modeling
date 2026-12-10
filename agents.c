@@ -6,10 +6,15 @@
 #include <stdlib.h>
 #include <math.h>
 
-void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], const int currentTime) {
-    // Collects the current position of the agent
+void moveAgent(
+    Agent* agent,
+    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    const int currentTime
+){
+    // The position the agent will move to at the end of the function
     Position selectedPosition = {agent->position.x, agent->position.y};
-
+    // The rating of the selected position
     double selectedMovementRating = -1;
 
     // Calculates target direction
@@ -20,7 +25,7 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
     for(neighborDirection.x = -1; neighborDirection.x <= 1; neighborDirection.x++) {
         for(neighborDirection.y = -1; neighborDirection.y <= 1; neighborDirection.y++){
 
-            // Skips own position
+            // Skips agents own position
             if(neighborDirection.x == 0 && neighborDirection.y == 0){
                 continue;
             }
@@ -44,7 +49,7 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
                 continue;
             }
 
-            // Skips positions where there already is an agent present
+            // Skips occupied cells
             if(getMatrixValue(neighborPosition, agentMatrix) != EMPTY){
                 continue;
             }
@@ -59,8 +64,7 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
 
             // Selects the position with the highest movement rating
             if(movementRating > selectedMovementRating){
-                selectedPosition.x = neighborPosition.x;
-                selectedPosition.y = neighborPosition.y;
+                selectedPosition = neighborPosition;
                 selectedMovementRating = movementRating;
             }
         }
@@ -72,29 +76,35 @@ void moveAgent(Agent* agent, int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int 
     }
 
     // Updates the agent's position in the matrix
-    int agentIndex = getMatrixValue(agent->position, agentMatrix);
-    setMatrixValue(selectedPosition, agentIndex, agentMatrix);
+    int index = getMatrixValue(agent->position, agentMatrix);
+    setMatrixValue(selectedPosition, index, agentMatrix);
     setMatrixValue(agent->position, EMPTY, agentMatrix);
 
     // Updates the agent's position
     agent->previousPosition = agent->position;
     agent->position = selectedPosition;
+
     switchTarget(agent, currentTime);
 }
 
 
-void moveAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, const int currentTime){
-
-    // Iterates through the entire given agent array for the moveAgent function
-    for(int index=0;index<POPULATION;index++){
-        Agent* agent = &agents[index];
-        if(currentTime - agent->timeAtTargetArrival < RESTING_TIME){
+void moveAgents(
+    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Agent* agents,
+    const int currentTime
+){
+    // Iterates through all agents and moves them individually
+    for(int index = 0; index < POPULATION; index++){
+        int timeSpentAtTarget = currentTime - agents[index].timeAtTargetArrival;
+        if(timeSpentAtTarget < RESTING_TIME){
             continue;
         }
-        if(compareTwoPositions(agent->target, agent->home) && agent->isInQuarantine){
+        // If the agent is home and in quarantine then it should not move until it gets out of quarantine
+        if(compareTwoPositions(agents[index].position, agents[index].home) && agents[index].isInQuarantine){
             continue;
         }
-        moveAgent(agent, agentMatrix, hubMatrix, currentTime);
+        moveAgent(&agents[index], agentMatrix, hubMatrix, currentTime);
     }
 }
 
@@ -110,41 +120,43 @@ double calculateMovementRating(Position targetDirection, Position neighborDirect
 }
 
 Position calculateTargetDirection(Agent* agent) {
-
-    // Finds the difference between the agent's current position and the target position
-    int diffX = agent->target.x - agent->position.x;
-    int diffY = agent->target.y - agent->position.y;
-    Position targetDirection = {diffX, diffY};
+    // Finds the distance between the agent's current position and the target position
+    int distX = agent->target.x - agent->position.x;
+    int distY = agent->target.y - agent->position.y;
+    Position targetDirection = {distX, distY};
     return targetDirection;
 }
 
-
-void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
-    // Creates agents until the amount equals the population cap
-    for(int index=0;index<POPULATION;index++){
-        // Finds a random empty position and instantiates a new agent
+// Assigns the starting position, states, quarantine of all agents
+void spawnAgents(
+    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Agent* agents
+){
+    emptyMatrix(agentMatrix);
+    
+    // Assigns the values to the agents fields
+    for(int index = 0; index < POPULATION; index++){
+        // Finds a random empty position
         Position randomPosition = getRandomEmptyPosition(agentMatrix, hubMatrix);
-        Agent* agent = &agents[index];
 
-        // Creates starting position
-        agent->position = randomPosition;
-        agent->previousPosition = randomPosition;
+        // Assigns starting position
+        agents[index].position = randomPosition;
         setMatrixValue(randomPosition, index, agentMatrix);
-        agent->home = randomPosition;
+        agents[index].previousPosition = randomPosition;
+        agents[index].home = randomPosition;
 
-        // Sets up time at target arrival
-        agent->timeAtTargetArrival = 0;
+        agents[index].timeAtTargetArrival = 0;
 
-        agent->isInQuarantine = False;
-
-        // If the agent is the first one created it becomes infected as Patient 0
+        // Assigns the state of the agent
         if(index == 0){
-            agent->state = INFECTED;
-            agent->infectionTime = 0;
+            agents[index].state = INFECTED;
+            agents[index].infectionTime = 0;
         } else{
-            agent->state = SUSCEPTIBLE;
-            agent->infectionTime = -1;
+            agents[index].state = SUSCEPTIBLE;
         }
+
+        agents[index].isInQuarantine = False;
     }
 }
 
@@ -153,7 +165,7 @@ void switchTarget(Agent* agent, const int currentTime) {
     if (compareTwoPositions(agent->position, agent->target)) {
         agent->timeAtTargetArrival = currentTime;
 
-        // If it has, then make the currently unused 'hub' into its new target position
+        // Switch target
         if (compareTwoPositions(agent->target, agent->hubPosition)) {
             agent->target = agent->home;
         } else if (compareTwoPositions(agent->target, agent->home)) {
@@ -172,66 +184,74 @@ int compareTwoPositions(Position position1, Position position2) {
 }
 
 void runRecovery(Agent* agents, int currentTime){
-
     // Iterates through the entire agent array
-    for(int agentIndex=0;agentIndex<POPULATION;agentIndex++){
-
-        // Checks if the selected agent has been infected longer or equal to the infection duration
-        Agent* agent = &agents[agentIndex];
-        if (agent->state == INFECTED && currentTime - agent->infectionTime >= INFECTION_DURATION) {
-
-            // If they've gone past the infection duration, they become recovered
-            agent->state = RECOVERED;
-        }
-    }
-}
-
-
-void runTransmissions(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime){
-    // Iterates through the entire agent array
-    for(int agentIndex=0;agentIndex<POPULATION;agentIndex++){
-        Agent* agent = &agents[agentIndex];
-        // Skip if the agent is not susceptible
-        if(agent->state != SUSCEPTIBLE){
+    for(int index = 0; index < POPULATION ; index++){
+        if(agents[index].state != INFECTED){
             continue;
         }
-        int infectedCount = getInfectedNeighborCount(agent, infectedNeighborCountMatrix);
-        agent->state = getInfection(infectedCount);
 
-        // If the agent becomes infected, assign the current time as the infection time
-        if(agent->state == INFECTED) {
-            agent->infectionTime = currentTime;
+        int timeInfected = currentTime - agents[index].infectionTime;
+        if (timeInfected > INFECTION_DURATION) {
+            agents[index].state = RECOVERED;
+        }
+    }
+    // If we have Quarantines active in the simulation, it runs the quarantine program
+    if(QUARANTINE_ACTIVE){
+        runQuarantineProgram(agents, currentTime);
+    }
+}
+
+
+void runTransmissions(
+    int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Agent* agents,
+    int currentTime
+){
+    // Iterates through the entire agent array
+    for(int index = 0; index < POPULATION; index++){
+        // Skip if the agent is not susceptible
+        if(agents[index].state != SUSCEPTIBLE){
+            continue;
+        }
+        int infectedCount = getMatrixValue(agents[index].position, infectedNeighborCountMatrix);
+
+        if(getsInfected(infectedCount)) {
+            agents[index].state = INFECTED;
+            agents[index].infectionTime = currentTime;
         }
     }
 }
 
-void setInfectedNeighborCount(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], const Agent* agents){
-
-    // Empties the earliest entry of the infection matrix
+void setInfectedNeighborCount(
+    int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    const Agent* agents
+){
+    // Resets the infected neighbor matrix
     resetMatrix(infectedNeighborCountMatrix);
 
-    // Iterates through the entire Agent array
-    for(int agentIndex=0;agentIndex<POPULATION;agentIndex++){
-
-        // Defines an agent for use, skipping it if it isn't infected
-        Agent agent = agents[agentIndex];
-        if(agent.state != INFECTED){
-            continue;
-        }
-        // If the agent is in quarantine and home, they shouldn't be able to infect others
-        if(compareTwoPositions(agent.target, agent.home) && agent.isInQuarantine){
+    // Iterates through the entire agent array
+    for(int index = 0; index < POPULATION; index++){
+        if(agents[index].state != INFECTED){
             continue;
         }
 
-        // Defines a Position struct and iterates through the neighbouring positions of the agent
+        // If the agent is in quarantine and home, they should not be able to infect others
+        if(compareTwoPositions(agents[index].target, agents[index].home) && agents[index].isInQuarantine){
+            continue;
+        }
+
+        // The direction of the neighbor in relation to the agent
         Position neighborDirection;
         for(neighborDirection.x = -1; neighborDirection.x <= 1; neighborDirection.x++) {
             for(neighborDirection.y = -1; neighborDirection.y <= 1; neighborDirection.y++){
 
-                // Defines the specific position currently being iterated
-                Position neighborPosition = {agent.position.x + neighborDirection.x, agent.position.y + neighborDirection.y};
-
-                // skips the current position if it is outside the matrix
+                // The position of the neighbor
+                Position neighborPosition = {
+                    agents[index].position.x + neighborDirection.x,
+                    agents[index].position.y + neighborDirection.y
+                };
+                
+                // Skips positions outside the matrix
                 if(neighborPosition.x < 0 || neighborPosition.x >= MATRIX_SIZE_X){
                     continue;
                 }
@@ -239,7 +259,7 @@ void setInfectedNeighborCount(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MAT
                     continue;
                 }
 
-                // Adds a counter to the infectedNeighbourCountMatrix on the position given for later reference
+                // Adds 1 for all neighbors
                 int infectedCount = getMatrixValue(neighborPosition, infectedNeighborCountMatrix);
                 setMatrixValue(neighborPosition, infectedCount+1, infectedNeighborCountMatrix);
             }
@@ -253,7 +273,7 @@ int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix
 }
 
 
-State getInfection(int infectedCount){
+int getsInfected(int infectedCount){
     // Converts TRANSMISSION_RISK_PERCENT to a probability between 0-1
     double p;
     if(MASKS_ACTIVE){
@@ -263,48 +283,36 @@ State getInfection(int infectedCount){
     }
 
     // Calculates the risk of at least one of the infected neighbors transmitting the infection
-    double riskOfInfection = 1-pow(1.0-p, infectedCount);
+    double riskOfInfection = 1.0-pow(1.0-p, infectedCount);
 
     // rolls a random number for whether they get infected or not
-    double randomNumber = rand() /(double)RAND_MAX;
+    double randomNumber = (double) rand() / RAND_MAX;
 
     // If the random number (between 0 and 1) is lower than the risk of infection, return infected
     if(randomNumber < riskOfInfection){
-        return INFECTED;
+        return True;
     }
     else{
-        return SUSCEPTIBLE;
+        return False;
     }
-}
-
-void sendToQuarantine(Agent* agent) {
-    // Set the agent in quarantine
-    agent->isInQuarantine = True;
-    // Send them home
-    agent->target = agent->home;
-}
-
-void releaseFromQuarantine(Agent* agent) {
-    // Remove agent from quarantine
-    agent->isInQuarantine = False;
 }
 
 void runQuarantineProgram(Agent* agents, const int currentTime) {
-
     // Iterates through the Agent array
-    for(int agentIndex=0;agentIndex<POPULATION;agentIndex++) {
-
-        // Tests if an agent is in quarantine
-        Agent* agent = &agents[agentIndex];
-        if(agent->isInQuarantine){
-            // If the agent is in quarantine and they have since recovered, release the agent from quarantine
-            if(agent->state == RECOVERED){
-                releaseFromQuarantine(agent);
-            }
-        }else{
-            // if the agent is not in quarantine and has been infected for enough time, put them in quarantine
-            if (agent->state == INFECTED && currentTime - agent->infectionTime >= QUARANTINE_DETECTION_TIME){
-                sendToQuarantine(agent);
+    for(int index = 0; index < POPULATION; index++) {
+        // Releases recovered agents from quarantine
+        if(agents[index].state == RECOVERED && agents[index].isInQuarantine){
+            // Sets the agent in quarantine
+            agents[index].isInQuarantine = True;
+            // Sends agent home
+            agents[index].target = agents[index].home;
+        }
+        // Checks if infected agents should be sent to quarantine
+        else if(agents[index].state == INFECTED && !agents[index].isInQuarantine){
+            int timeInfected = currentTime - agents[index].infectionTime;
+            if (timeInfected > QUARANTINE_DETECTION_TIME){
+                // Removes agent from quarantine
+                agents[index].isInQuarantine = False;
             }
         }
     }
@@ -312,33 +320,34 @@ void runQuarantineProgram(Agent* agents, const int currentTime) {
 
 void runVaccination(Agent* agents, const int currentTime) {
 
-    // Checks if vaccinations should start yet, ends the function if not
+    // Checks if vaccinations should start yet
     if (currentTime <= VACCINATION_START) {
         return;
-    } else {
+    }
 
-        // Maximum limit for amount of vaccinated agents at a given time
-        int vaccinatedMax = VACCINATION_RATE * (currentTime - VACCINATION_START);
+    // Maximum limit for amount of vaccinated agents at a given time
+    int vaccinatedMax = VACCINATION_RATE * (currentTime - VACCINATION_START);
 
-        // Counts how many have been vaccinated in total
-        int vaccinatedCount = 0;
+    // Counts how many have been vaccinated in total
+    int vaccinatedCount = 0;
 
-        // Goes through all agents until VACCINATION_RATE is reached
-        for (int agentIndex = 0; agentIndex < POPULATION && vaccinatedCount < vaccinatedMax; agentIndex++) {
-             Agent* agent = &agents[agentIndex];
+    // Goes through all agents until VACCINATION_RATE is reached
+    for (int index = 0; index < POPULATION && vaccinatedCount < vaccinatedMax; index++) {
 
-             // Only susceptible agents can be vaccinated
-             if (agent->state == SUSCEPTIBLE) {
-                 agent->state = VACCINATED;
-                 vaccinatedCount ++;
-
-             // Already vaccinated agents get added to the total count without any changes
-             } else if (agent->state == VACCINATED) {
-
-                 vaccinatedCount++;
-             }
+        // Only susceptible agents can be vaccinated
+        if (agents[index].state == SUSCEPTIBLE) {
+            agents[index].state = VACCINATED;
+            vaccinatedCount++;
+        }
+        // Already vaccinated agents get added to the total count
+        else if (agents[index].state == VACCINATED) {
+            vaccinatedCount++;
         }
     }
+}
+
+int getTotalTimeInfected(Agent* agent, int currentTime){
+    return currentTime - agent->infectionTime;
 }
 
 #endif
