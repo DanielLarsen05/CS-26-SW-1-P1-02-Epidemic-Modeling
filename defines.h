@@ -45,26 +45,22 @@ typedef struct {
 } Position;
 
 typedef struct {
-    Position position;
-    int sizeX;
-    int sizeY;
-    int index;
-} Hub;
-
-typedef struct {
-    Position position;
-    Hub* hub;
-} HubPosition;
-
-typedef struct {
     State state;
     int infectionTime;
     int timeAtTargetArrival;
     Position position;
-    HubPosition hubPosition;
+    Position previousPosition;
+    Position hubPosition;
+    int hubIndex;
     Position home;
     Position target;
     int isInQuarantine;
 } Agent;
+
+typedef struct {
+    int agentIndex;
+    int infectedNeighborCount;
+    int hubIndex;
+} Cell;
 
 #endif

@@ -11,85 +11,133 @@
 #include <time.h>
 #include <unistd.h>
 
-void setupSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Hub* hubs, int* currentTime){
-    // Checks if there is enough space for the amount of agents we want to use
-    int hubSpaces = HUB_SIZE_X*HUB_SIZE_Y*HUB_COUNT;
-    int matrixSpaces = MATRIX_SIZE_X*MATRIX_SIZE_Y;
-    int emptySpaces = matrixSpaces - hubSpaces;
-    printf("Hub space = %d\nMatrix space = %d\nEmpty space = %d\n", hubSpaces, matrixSpaces, emptySpaces);
-    // Checks if there is enough space in our matrix for our hubs
-    if(hubSpaces > matrixSpaces){
-        printf("There is not enough space for the hubs in our matrix. %d/%d\n", hubSpaces, matrixSpaces);
+void checkSimulationParameters(){
+    // The total combined area of the hubs
+    int hubsCombinedArea = HUB_SIZE_X*HUB_SIZE_Y*HUB_COUNT;
+    // The total area of the matrices
+    int matrixArea = MATRIX_SIZE_X*MATRIX_SIZE_Y;
+    // The total amount of cells that do not contain hubs
+    int emptyCells = matrixArea - hubsCombinedArea;
+
+    // Slet senere
+    printf("Hub space = %d\nMatrix space = %d\nEmpty space = %d\n", hubsCombinedArea, matrixArea, emptyCells);
+
+    // Checks if there is enough area in the matrix for the hubs
+    if(hubsCombinedArea > matrixArea){
+        printf("There is not enough area for the hubs in the matrix. %d/%d\n", hubsCombinedArea, matrixArea);
         exit(EXIT_FAILURE);
     }
-    if(POPULATION > emptySpaces){
-        printf("There is not enough empty space for the amount of agents in our matrix. %d/%d\n", emptySpaces, POPULATION);
+
+    // Checks if there are enough empty cells in the matrix for the agents
+    if(POPULATION > emptyCells){
+        printf("There are not enough empty cells for the amount of agents in the matrix. %d/%d\n", emptyCells, POPULATION);
         exit(EXIT_FAILURE);
     }
-    // Checks if there are enough hubs for amount of agents
-    if(hubSpaces < POPULATION){
-        printf("There are not enough hub space for agents. %d/%d\n", hubSpaces, POPULATION);
+
+    // Checks if there is enough hub area for the amount of agents
+    if(hubsCombinedArea < POPULATION){
+        printf("There is not enough hub area for the agents. %d/%d\n", hubsCombinedArea, POPULATION);
         exit(EXIT_FAILURE);
     }
-    // Sets the current time to 0, completely empties the matrix, and spawns agents into the matrix and agent array
-    *currentTime = 0;
-    emptyMatrix(agentMatrix);
-    resetMatrix(infectedNeighborCountMatrix);
-    spawnHubs(hubMatrix, hubs, agents);
-    spawnAgents(agentMatrix, hubMatrix, agents);
-    setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
-    //printAgentMatrix(agentMatrix, agents, *currentTime);
 }
 
-void iterateSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime, int *infectedCounts, int *recoveredCounts){
-    // This function moves the simulation forward by one timestep and accordingly moves the timestep forwards
-    srand(time(NULL));
+// Sets up the hubs and agents
+void setupSimulation(
+    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Agent* agents,
+    int* currentTime
+){
+
+    // Checks if the parameters are valid
+    checkSimulationParameters();
+
+    // Resets the current time
+    *currentTime = 0;
+
+    Position hubs[HUB_COUNT];
+    spawnHubs(hubMatrix, agents, hubs);
+    spawnAgents(agentMatrix, hubMatrix, agents, hubs);
+}
+
+// Runs recovery, vaccination, movement and transmissions of the simulation
+void iterateSimulation(
+    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Agent* agents, int*
+    currentTime
+){
+    // Runs recovery for all agents
     runRecovery(agents, *currentTime);
-    if(QUARANTINE_ACTIVE){
-        runQuarantineProgram(agents, *currentTime, agentMatrix, hubMatrix);
-    }
-    moveAgents(agentMatrix, hubMatrix, agents, *currentTime);
-    setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
-    runTransmissions(infectedNeighborCountMatrix, agents, *currentTime);
+
+    // Runs vaccination if they are active
     if(VACCINES_ACTIVE){
         runVaccination(agents, *currentTime);
     }
+
+    moveAgents(agentMatrix, hubMatrix, agents, *currentTime);
+
+    // Counts how many infected neighbors each cell has
+    setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
+    runTransmissions(infectedNeighborCountMatrix, agents, *currentTime);
+
+    // Increase the time by 1 timestep
     *currentTime += TIMESTEP;
     infectedCounts[*currentTime] = getInfectedCount(agents);
     recoveredCounts[*currentTime] = getRecoveredCount(agents);
 }
 
-void runSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int* currentTime){
-    double timeSeconds;
-    double deltaSeconds;
-
+/*
+Creates the data file and iterates through the simulation
+while it prints the data to the file and prints the agent matrix to the terminal
+*/
+void runSimulation(
+    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Agent* agents,
+    int* currentTime
+){
     int infectedCounts[MAX_SIMULATION_TIMESTEPS];
     int recoveredCounts[MAX_SIMULATION_TIMESTEPS];
 
     infectedCounts[0] = 0;
     recoveredCounts[0] = 0;
-
-    // Opens the output file to write the results of the simulation into
+    // Opens the output file to log data
     FILE* file = fopen("Output/data.csv", "w");
-    // Checks if the output file is present
+
+    // Checks if the output file is available 
     if(file == NULL){
         printf("Could not open file Output/data.csv");
         exit(EXIT_FAILURE);
     }
-    // Prints the hub matrix
-    printHubMatrix(hubMatrix);
+
     // Sets up the data file
     setupDataFile(file);
-    // Writes the stats for our agents into the file and then prints the starting matrix into the console
+    // Writes the data for the agents into the file
     printDataToFile(file, agents, infectedCounts, recoveredCounts, *currentTime);
+
+    // Prints the hub matrix
+    printHubMatrix(hubMatrix);
+
+    // Prints the newly created agent matrix into the terminal
     printAgentMatrix(agentMatrix, agents, *currentTime);
-    // This is the main loop of the simulation, at the end of the while loop it tests if there are infected left
-    // If there are no infected left, or if the simulation has hit the max timesteps, the simulation ends
+
+    // The total time the program has been running
+    double timeSeconds;
+    // The total time of each iteration
+    double deltaSeconds;
+    // Main loop that runs until there are no infected left or it has reached the max timesteps
     while(getInfectedCount(agents) > 0 && *currentTime < MAX_SIMULATION_TIMESTEPS){
         timeSeconds = (double) clock() / CLOCKS_PER_SEC;
+
         // Moves the simulation forward one step and prints the matrix to console each step
         iterateSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, currentTime, infectedCounts, recoveredCounts);
-        printAgentMatrix(agentMatrix, agents, *currentTime);
+        
+        if(VISUAL_MODE){
+            printAgentMatrix(agentMatrix, agents, *currentTime);
+        }
 
         // Writes the agent data to the output file
         printDataToFile(file, agents, infectedCounts, recoveredCounts, *currentTime);
@@ -99,7 +147,8 @@ void runSimulation(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int infectedNe
             usleep((int)(waitSeconds*1000000));
         }
     }
-    // Closes the output file after the simulation ends, as it is no longer needed
+
+    // Closes the output file and saves the data to the file
     fclose(file);
 }
 
