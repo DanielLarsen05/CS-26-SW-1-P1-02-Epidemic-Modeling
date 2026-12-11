@@ -337,10 +337,6 @@ void runVaccination(Agent* agents, int* countOfVaccinated, const int currentTime
             agents[index].state = VACCINATED;
             (*countOfVaccinated)++;
         }
-        // Already vaccinated agents get added to the total count
-        else if (agents[index].state == VACCINATED) {
-            (*countOfVaccinated)++;
-        }
     }
 }
 
