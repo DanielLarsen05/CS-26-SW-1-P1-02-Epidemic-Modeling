@@ -8,7 +8,7 @@
 
 
 // Skal slettes
-void printMatrixValues(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int currentTime){
+void printMatrixValues(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int currentTime){
     // Writes the current timestep of the simulation
     printf("Time: %d\n", currentTime);
 
@@ -41,7 +41,7 @@ void printVerticalLine(int length){
     }
 }
 
-void printHubMatrix(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
+void printHubMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     printf("Hub matrix:\n");
     printVerticalLine(MATRIX_SIZE_X*3+1);
     printf("\n");
@@ -57,7 +57,7 @@ void printHubMatrix(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
             // Gets the current position
             Position currentPosition = {column, row};
             // Gets the index of the hub in the current position
-            int hubIndex = getMatrixValue(currentPosition, hubMatrix);
+            int hubIndex = getMatrixValue(currentPosition, matrix);
 
             if(hubIndex == EMPTY){
                 printf("  |");
@@ -75,7 +75,7 @@ void printHubMatrix(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     printf("\n\n");
 }
 
-void printAgentMatrix(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime){
+void printAgentMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime){
     printf("Time: %d\n", currentTime);
 
     printVerticalLine(MATRIX_SIZE_X*4+1);
@@ -91,7 +91,7 @@ void printAgentMatrix(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agen
             // Gets the current position
             Position currentPosition = {column, row};
             // Gets the index of the agent in the current position
-            int agentIndex = getMatrixValue(currentPosition, agentMatrix);
+            int agentIndex = getMatrixValue(currentPosition, matrix);
 
             if(agentIndex == EMPTY){
                 printf("   |");
@@ -127,7 +127,7 @@ void printAgentMatrix(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agen
     printf("\n\n");
 }
 
-void resetMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
+void resetMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     for(int row = 0; row < MATRIX_SIZE_Y; row++){
         for(int column = 0; column < MATRIX_SIZE_Y; column++){
             Position currentPosition = {column, row};
@@ -136,7 +136,7 @@ void resetMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     }
 }
 
-void emptyMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
+void emptyMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     for(int row = 0; row < MATRIX_SIZE_Y; row++){
         for(int column = 0; column < MATRIX_SIZE_Y; column++){
             Position currentPosition = {column, row};
@@ -153,32 +153,16 @@ Position getRandomPosition(){
     return randomPosition;
 }
 
-Position getRandomEmptyPosition(
-    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]
-){
+Position getRandomEmptyPosition(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     // Takes a random position
     Position randomPosition = getRandomPosition();
-
     // If it's not empty, it will continue taking a new position until it gets an empty position
-    while(getMatrixValue(randomPosition, agentMatrix) != EMPTY || getMatrixValue(randomPosition, hubMatrix) != EMPTY){
+    while(getMatrixValue(randomPosition, matrix) != EMPTY || getMatrixValue(randomPosition, matrix) != EMPTY){
         randomPosition = getRandomPosition();
     }
 
     // Returns the found Empty position
     return randomPosition;
-}
-
-int getMatrixValue(Position position, int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
-
-    // Grabs the value in the matrix of a given position
-    return matrix[position.x][position.y];
-}
-
-void setMatrixValue(Position position, int value, int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
-
-    // Replaces a value at the given position in the matrix
-    matrix[position.x][position.y] = value;
 }
 
 int getInfectedCount(Agent* agents){

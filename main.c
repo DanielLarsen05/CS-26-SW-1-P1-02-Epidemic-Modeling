@@ -17,7 +17,7 @@ int main(){
     srand(time(NULL));
 
     // Runs the setup for the simulation and then runs the simulation
-    setupSimulation(agentMatrix, hubMatrix, agents, &currentTime);
-    runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, &currentTime);
+    setupSimulation(matrix, agents, &currentTime);
+    runSimulation(matrix, agents, &currentTime);
     return EXIT_SUCCESS;
 }

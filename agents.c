@@ -7,12 +7,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-void moveAgent(
-    Agent* agent,
-    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    const int currentTime
-){
+void moveAgent(Agent* agent,Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],const int currentTime){
     // The position the agent will move to at the end of the function
     Position selectedPosition = {agent->position.x, agent->position.y};
     // The rating of the selected position
@@ -51,17 +46,17 @@ void moveAgent(
             }
 
             // Skips occupied cells
-            if(getMatrixValue(neighborPosition, agentMatrix) != EMPTY){
+            if(getMatrixValue(neighborPosition, matrix) != EMPTY){
                 continue;
             }
 
             // Skips positions inside hubs the agent does not have access to
-            if(getMatrixValue(neighborPosition, hubMatrix) != EMPTY && getMatrixValue(neighborPosition, hubMatrix) != agent->hubIndex){
+            if(getMatrixValue(neighborPosition, matrix) != EMPTY && getMatrixValue(neighborPosition, matrix) != agent->hubIndex){
                 continue;
             }
 
             // Calculates and returns total movement rating for a neighbor position
-            int movementRating = calculateMovementRating(targetDirection, neighborDirection);
+            double movementRating = calculateMovementRating(targetDirection, neighborDirection);
 
             // Selects the position with the highest movement rating
             if(movementRating > selectedMovementRating){
@@ -77,9 +72,9 @@ void moveAgent(
     }
 
     // Updates the agent's position in the matrix
-    int index = getMatrixValue(agent->position, agentMatrix);
-    setMatrixValue(selectedPosition, index, agentMatrix);
-    setMatrixValue(agent->position, EMPTY, agentMatrix);
+    int index = getMatrixValue(agent->position, matrix);
+    setMatrixValue(selectedPosition, index, matrix);
+    setMatrixValue(agent->position, EMPTY, matrix);
 
     // Updates the agent's position
     agent->previousPosition = agent->position;
@@ -89,12 +84,7 @@ void moveAgent(
 }
 
 
-void moveAgents(
-    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    Agent* agents,
-    const int currentTime
-){
+void moveAgents(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,const int currentTime){
     // Iterates through all agents and moves them individually
     for(int index = 0; index < POPULATION; index++){
         int timeSpentAtTarget = currentTime - agents[index].timeAtTargetArrival;
@@ -105,7 +95,7 @@ void moveAgents(
         if(compareTwoPositions(agents[index].position, agents[index].home) && agents[index].isInQuarantine){
             continue;
         }
-        moveAgent(&agents[index], agentMatrix, hubMatrix, currentTime);
+        moveAgent(&agents[index], matrix, currentTime);
     }
 }
 
@@ -129,22 +119,17 @@ Position calculateTargetDirection(Agent* agent) {
 }
 
 // Assigns the starting position, states, quarantine of all agents
-void spawnAgents(
-    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    Agent* agents,
-    Position* hubs
-){
-    emptyMatrix(agentMatrix);
+void spawnAgents(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,Position* hubs){
+    emptyMatrix(matrix);
     
     // Assigns the values to the agents fields
     for(int index = 0; index < POPULATION; index++){
         // Finds a random empty position
-        Position randomPosition = getRandomEmptyPosition(agentMatrix, hubMatrix);
+        Position randomPosition = getRandomEmptyPosition(matrix);
 
         // Assigns starting position
         agents[index].position = randomPosition;
-        setMatrixValue(randomPosition, index, agentMatrix);
+        setMatrixValue(randomPosition, index, matrix);
         agents[index].previousPosition = randomPosition;
         agents[index].home = randomPosition;
 
@@ -243,8 +228,7 @@ void runRecovery(Agent* agents, int currentTime){
 }
 
 
-void runTransmissions(
-    int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+void runTransmissions(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     Agent* agents,
     int currentTime
 ){
@@ -254,7 +238,7 @@ void runTransmissions(
         if(agents[index].state != SUSCEPTIBLE){
             continue;
         }
-        int infectedCount = getMatrixValue(agents[index].position, infectedNeighborCountMatrix);
+        int infectedCount = getMatrixValue(agents[index].position, matrix);
 
         if(getsInfected(infectedCount)) {
             agents[index].state = INFECTED;
@@ -264,11 +248,11 @@ void runTransmissions(
 }
 
 void setInfectedNeighborCount(
-    int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     const Agent* agents
 ){
     // Resets the infected neighbor matrix
-    resetMatrix(infectedNeighborCountMatrix);
+    resetMatrix(matrix);
 
     // Iterates through the entire agent array
     for(int index = 0; index < POPULATION; index++){
@@ -301,16 +285,16 @@ void setInfectedNeighborCount(
                 }
 
                 // Adds 1 for all neighbors
-                int infectedCount = getMatrixValue(neighborPosition, infectedNeighborCountMatrix);
-                setMatrixValue(neighborPosition, infectedCount+1, infectedNeighborCountMatrix);
+                int infectedCount = getMatrixValue(neighborPosition, matrix);
+                setMatrixValue(neighborPosition, infectedCount+1, matrix);
             }
         }
     }
 }
 
 
-int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
-    return getMatrixValue(agent->position, infectedNeighborCountMatrix);
+int getInfectedNeighborCount(const Agent* agent, Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
+    return getMatrixValue(agent->position, matrix);
 }
 
 

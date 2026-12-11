@@ -42,12 +42,7 @@ void checkSimulationParameters(){
 }
 
 // Sets up the hubs and agents
-void setupSimulation(
-    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    Agent* agents,
-    int* currentTime
-){
+void setupSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,int* currentTime){
 
     // Checks if the parameters are valid
     checkSimulationParameters();
@@ -56,18 +51,12 @@ void setupSimulation(
     *currentTime = 0;
 
     Position hubs[HUB_COUNT];
-    spawnHubs(hubMatrix, agents, hubs);
-    spawnAgents(agentMatrix, hubMatrix, agents, hubs);
+    spawnHubs(matrix, agents, hubs);
+    spawnAgents(matrix, matrix, agents, hubs);
 }
 
 // Runs recovery, vaccination, movement and transmissions of the simulation
-void iterateSimulation(
-    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    Agent* agents, int*
-    currentTime
-){
+void iterateSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents, int*currentTime){
     // Runs recovery for all agents
     runRecovery(agents, *currentTime);
 
@@ -76,11 +65,11 @@ void iterateSimulation(
         runVaccination(agents, *currentTime);
     }
 
-    moveAgents(agentMatrix, hubMatrix, agents, *currentTime);
+    moveAgents(matrix, agents, *currentTime);
 
     // Counts how many infected neighbors each cell has
-    setInfectedNeighborCount(infectedNeighborCountMatrix, agents);
-    runTransmissions(infectedNeighborCountMatrix, agents, *currentTime);
+    setInfectedNeighborCount(matrix, agents);
+    runTransmissions(matrix, agents, *currentTime);
 
     // Increase the time by 1 timestep
     *currentTime += TIMESTEP;
@@ -90,13 +79,7 @@ void iterateSimulation(
 Creates the data file and iterates through the simulation
 while it prints the data to the file and prints the agent matrix to the terminal
 */
-void runSimulation(
-    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    Agent* agents,
-    int* currentTime
-){  
+void runSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,int* currentTime){
     // Opens the output file to log data
     FILE* file = fopen("Output/data.csv", "w");
 

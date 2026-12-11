@@ -3,22 +3,22 @@
 
 #include "defines.h"
 
-void printMatrixValues(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int currentTime);
+void printMatrixValues(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int currentTime);
 
-void printHubMatrix(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
+void printHubMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
-void printAgentMatrix(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime);
+void printAgentMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime);
 
-void resetMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
+void resetMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
-void emptyMatrix(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
+void emptyMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
 Position getRandomPosition();
 
-Position getRandomEmptyPosition(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
+Position getRandomEmptyPosition(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
-int getMatrixValue(Position position, int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
-void setMatrixValue(Position position, int value, int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
+int getMatrixValue(Position position, Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
+void setMatrixValue(Position position, int value, Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
 int getInfectedCount(Agent* agents);
 
