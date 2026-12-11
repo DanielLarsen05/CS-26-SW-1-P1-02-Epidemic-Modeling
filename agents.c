@@ -2,6 +2,7 @@
 #define AGENTS_C
 #include "agents.h"
 #include "matrix.h"
+#include "hub.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

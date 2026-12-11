@@ -34,6 +34,7 @@ void spreadEvenly(
     void* array,
     void (*function)(Position, int, void*)
 ){
+    printf("%d\n", array);
     // Calculates amount of elements per row and per column
     int elementsPerRow = (int) ceil(sqrt((double) elementCount));
     int elementsPerColumn = ceil((double) elementCount / elementsPerRow);
@@ -105,14 +106,14 @@ void spreadEvenly(
 
 // Assigns a hub to an agent
 void setupAgentHub(Position hubPosition, int index, void* agents){
-    Agent* agent = &agents[index];
+    Agent* agent = (Agent*) agents + index;
     agent->hubPosition = hubPosition;
     agent->target = hubPosition;
 }
 
 // Creates a hub inside the hubs array
 void setHubStartPosition(Position startPosition, int index, void* hubs){
-    Position* hub = &hubs[index];
+    Position* hub = (Position*) hubs + index;
     *hub = startPosition;
 }
 
@@ -120,7 +121,6 @@ void setHubStartPosition(Position startPosition, int index, void* hubs){
 
 // Spawns all hubs using the spreadEvenly() function and assigns agents to each hub using the spreadEvenly() function
 void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Position* hubs){
-
     // Initialize the hubMatrix by setting all elements to EMPTY
     emptyMatrix(hubMatrix);
 
@@ -151,13 +151,11 @@ void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Posit
         Position currentPositionInHub;
         for(currentPositionInHub.x = hubs[hubIndex].x; currentPositionInHub.x < hubEndPosition.x; currentPositionInHub.x++){
             for(currentPositionInHub.y = hubs[hubIndex].y; currentPositionInHub.y < hubEndPosition.y; currentPositionInHub.y++){
-
                 // Set hubMatrix in the currentPosition to be equal to the current hubs index
                 hubMatrix[currentPositionInHub.x][currentPositionInHub.y] = hubIndex;
             }
         }
     }
-
 }
 
 #endif
