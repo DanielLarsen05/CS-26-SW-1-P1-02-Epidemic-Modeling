@@ -318,7 +318,7 @@ void runQuarantineProgram(Agent* agents, const int currentTime) {
     }
 }
 
-void runVaccination(Agent* agents, const int currentTime) {
+void runVaccination(Agent* agents, int* countOfVaccinated, const int currentTime) {
 
     // Checks if vaccinations should start yet
     if (currentTime <= VACCINATION_START) {
@@ -327,21 +327,19 @@ void runVaccination(Agent* agents, const int currentTime) {
 
     // Maximum limit for amount of vaccinated agents at a given time
     int vaccinatedMax = VACCINATION_RATE * (currentTime - VACCINATION_START);
-
-    // Counts how many have been vaccinated in total
-    int vaccinatedCount = 0;
+    
 
     // Goes through all agents until VACCINATION_RATE is reached
-    for (int index = 0; index < POPULATION && vaccinatedCount < vaccinatedMax; index++) {
+    for (int index = *countOfVaccinated; index < POPULATION && *countOfVaccinated < vaccinatedMax; index++) {
 
         // Only susceptible agents can be vaccinated
         if (agents[index].state == SUSCEPTIBLE) {
             agents[index].state = VACCINATED;
-            vaccinatedCount++;
+            (*countOfVaccinated)++;
         }
         // Already vaccinated agents get added to the total count
         else if (agents[index].state == VACCINATED) {
-            vaccinatedCount++;
+            (*countOfVaccinated)++;
         }
     }
 }

@@ -28,4 +28,6 @@ int getRecoveredCount(Agent* agents);
 
 int getVaccinatedCount(Agent* agents);
 
+void getAgentStateCount(Agent* agents, int* countOfSusceptible, int* countOfInfected, int* countOfRecovered, int* countOfVaccinated);
+
 #endif

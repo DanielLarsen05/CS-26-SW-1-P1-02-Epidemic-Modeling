@@ -64,15 +64,16 @@ void iterateSimulation(
     int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    Agent* agents, int*
-    currentTime
+    Agent* agents,
+    int* countOfVaccinated,
+    int* currentTime
 ){
     // Runs recovery for all agents
     runRecovery(agents, *currentTime);
 
     // Runs vaccination if they are active
     if(VACCINES_ACTIVE){
-        runVaccination(agents, *currentTime);
+        runVaccination(agents, countOfVaccinated, *currentTime);
     }
 
     moveAgents(agentMatrix, hubMatrix, agents, *currentTime);
@@ -95,7 +96,11 @@ void runSimulation(
     int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     Agent* agents,
     int* currentTime
-){  
+){
+    //starts a count of all vaccinated agents for later use
+    int* countOfVaccinated;
+    (*countOfVaccinated)=0;
+
     // Opens the output file to log data
     FILE* file = fopen("Output/data.csv", "w");
 
@@ -108,7 +113,7 @@ void runSimulation(
     // Sets up the data file
     setupDataFile(file);
     // Writes the data for the agents into the file
-    printDataToFile(file, agents);
+    printDataToFile(file, agents, countOfVaccinated);
 
     // Prints the hub matrix
     printHubMatrix(hubMatrix);
@@ -125,14 +130,14 @@ void runSimulation(
         timeSeconds = (double) clock() / CLOCKS_PER_SEC;
 
         // Moves the simulation forward one step and prints the matrix to console each step
-        iterateSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, currentTime);
+        iterateSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, countOfVaccinated, currentTime);
         // Checks if we want the visual print of the matrix every timestep
         if(VISUAL_MODE){
             printAgentMatrix(agentMatrix, agents, *currentTime);
         }
 
         // Writes the agent data to the output file
-        printDataToFile(file, agents);
+        printDataToFile(file, agents, countOfVaccinated);
 
         // Implementation of print delay
         deltaSeconds = (double) clock() / CLOCKS_PER_SEC - timeSeconds;

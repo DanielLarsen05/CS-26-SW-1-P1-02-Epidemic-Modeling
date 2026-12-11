@@ -5,6 +5,6 @@
 
 void setupDataFile(FILE* f);
 
-void printDataToFile(FILE* f, Agent* agents);
+void printDataToFile(FILE* f, Agent* agents, int* countOfVaccinated);
 
 #endif

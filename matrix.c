@@ -237,4 +237,31 @@ int getVaccinatedCount(Agent* agents){
     return vaccinatedCount;
 }
 
+void getAgentStateCount(
+    Agent* agents,
+    int* countOfSusceptible,
+    int* countOfInfected,
+    int* countOfRecovered,
+    int* countOfVaccinated
+    ) {
+    for(int index = 0; index < POPULATION; index++) {
+        switch (agents[index].state) {
+            case SUSCEPTIBLE:
+                (*countOfSusceptible)++;
+                break;
+            case INFECTED:
+                (*countOfInfected)++;
+                break;
+            case RECOVERED:
+                (*countOfRecovered)++;
+                break;
+            case VACCINATED:
+                (*countOfVaccinated)++;
+                break;
+            default:
+                printf("Undefined agentState %d\n, check matrix.c/getAgentState()", agents[index].state);
+        }
+    }
+}
+
 #endif

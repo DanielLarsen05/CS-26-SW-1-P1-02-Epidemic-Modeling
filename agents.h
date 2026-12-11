@@ -26,7 +26,7 @@ int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix
 
 int getsInfected(int infectedCount);
 
-void runVaccination(Agent* agents, const int currentTime);
+void runVaccination(Agent* agents, int* countOfVaccinated, const int currentTime);
 
 void runQuarantineProgram(Agent* agents, const int currentTime);
 
