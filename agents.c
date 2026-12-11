@@ -131,7 +131,8 @@ Position calculateTargetDirection(Agent* agent) {
 void spawnAgents(
     int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    Agent* agents
+    Agent* agents,
+    Position* hubs
 ){
     emptyMatrix(agentMatrix);
     
@@ -157,6 +158,45 @@ void spawnAgents(
         }
 
         agents[index].isInQuarantine = False;
+    }
+
+    // Assigns all agents to a cell in a hub
+    distributeHubPositions(agents, hubs);
+
+}
+
+// Distributes agents between hubs
+void distributeHubPositions(Agent* agents, Position* hubs){
+    int agentsPerHub = POPULATION / HUB_COUNT;
+
+    // Find out how many leftover agents there would be
+    int agentsRest = POPULATION % HUB_COUNT;
+
+    for(int hubIndex = 0; hubIndex < HUB_COUNT; hubIndex++){
+
+        // Determine if hub needs 1 more agent
+        int hasExtra = hubIndex < agentsRest;
+        int agentCount = agentsPerHub + hasExtra;
+
+        // Determine location of first agent per hub
+        int firstAgentInHub;
+        if (hasExtra) {
+            firstAgentInHub = hubIndex * agentsPerHub + hubIndex;
+        } else {
+            firstAgentInHub = hubIndex * agentsPerHub + agentsRest;
+        }
+
+        // Distribute agent's target in a hub
+        Position hubStartPosition = hubs[hubIndex];
+        int agentSizeX = 1;
+        int agentSizeY = 1;
+
+        spreadEvenly(hubs[hubIndex], firstAgentInHub, HUB_SIZE_X, HUB_SIZE_Y, agentSizeX, agentSizeY, agentCount, agents, &setupAgentHub);
+
+        // Set an agent's belinging to hub index
+        for (int agentIndex = firstAgentInHub; agentIndex < firstAgentInHub + agentCount; agentIndex++) {
+            agents[agentIndex].hubIndex = hubIndex;
+        }
     }
 }
 
@@ -349,5 +389,7 @@ void runVaccination(Agent* agents, const int currentTime) {
 int getTotalTimeInfected(Agent* agent, int currentTime){
     return currentTime - agent->infectionTime;
 }
+
+
 
 #endif

@@ -5,19 +5,19 @@
 #include <math.h>
 #include <stdio.h>
 
-void findSpacingBetweenElements(int size, int elementSize, int dimension, int* spacing, int* spacingRest){
+void findSpacingBetweenElements(int areaLength, int elementSize, int elementCount, int* spacing, int* spacingRest){
     // Spacing is calculated by getting the total amount of spacing and dividing that with the number of spacings we want
     // Spacing rest is how much spacing is left after the division and would need to be distributed later
 
     // If dimension is 1 we would like to center it by having 2 spacings one on each side of the element
-    if(dimension == 1){
-        *spacing = (size - elementSize * dimension) / 2;
-        *spacingRest = (size - elementSize * dimension) % 2;
+    if(elementCount == 1){
+        *spacing = (areaLength - elementSize * elementCount) / 2;
+        *spacingRest = (areaLength - elementSize * elementCount) % 2;
 
         // If dimension is above 1, we want dimension - 1 spacings between the elements
     } else{
-        *spacing = (size - elementSize * dimension) / (dimension - 1);
-        *spacingRest = (size - elementSize * dimension) % (dimension - 1);
+        *spacing = (areaLength - elementSize * elementCount) / (elementCount - 1);
+        *spacingRest = (areaLength - elementSize * elementCount) % (elementCount - 1);
     }
 }
 
@@ -118,48 +118,15 @@ void setHubStartPosition(Position startPosition, int index, void* hubs){
     *hub = startPosition;
 }
 
-// Distributes agents between hubs
-void distributeHubPositions(Agent* agents, Position* hubs){
-    int agentsPerHub = POPULATION / HUB_COUNT;
 
-    // Find out how many leftover agents there would be
-    int agentsRest = POPULATION % HUB_COUNT;
-    
-    for(int hubIndex = 0; hubIndex < HUB_COUNT; hubIndex++){
-
-        // Determine if hub needs 1 more agent
-        int hasExtra = hubIndex < agentsRest;
-        int agentCount = agentsPerHub + hasExtra;
-
-        // Determine location of first agent per hub
-        int firstAgentInHub;
-        if (hasExtra) {
-            firstAgentInHub = hubIndex * agentsPerHub + hubIndex;
-        } else {
-            firstAgentInHub = hubIndex * agentsPerHub + agentsRest;
-        }
-
-        // Distribute agent's target in a hub
-        Position hubStartPosition = hubs[hubIndex];
-        int agentSizeX = 1;
-        int agentSizeY = 1;
-
-        spreadEvenly(hubs[hubIndex], firstAgentInHub, HUB_SIZE_X, HUB_SIZE_Y, agentSizeX, agentSizeY, agentCount, agents, &setupAgentHub);
-
-        // Set an agent's belinging to hub index
-        for (int agentIndex = firstAgentInHub; agentIndex < firstAgentInHub + agentCount; agentIndex++) {
-            agents[agentIndex].hubIndex = hubIndex;
-        }
-    }
-}
 
 // Spawns all hubs using the spreadEvenly() function and assigns agents to each hub using the spreadEvenly() function
-void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
+void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Position* hubs){
 
     // Initialize the hubMatrix by setting all elements to EMPTY
     emptyMatrix(hubMatrix);
 
-    Position hubs[HUB_COUNT];
+
     // Setup start positions for hubs starting from position (0, 0)
     Position origin = {0, 0};
     int startIndex = 0;
@@ -194,7 +161,7 @@ void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
             }
         }
     }
-    distributeHubPositions(agents, hubs);
+
 }
 
 #endif

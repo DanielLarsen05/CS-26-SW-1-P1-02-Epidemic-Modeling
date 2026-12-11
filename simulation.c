@@ -55,8 +55,9 @@ void setupSimulation(
     // Resets the current time
     *currentTime = 0;
 
-    spawnHubs(hubMatrix, agents);
-    spawnAgents(agentMatrix, hubMatrix, agents);
+    Position* hubs[HUB_COUNT];
+    spawnHubs(hubMatrix, agents, hubs);
+    spawnAgents(agentMatrix, hubMatrix, agents, hubs);
 }
 
 // Runs recovery, vaccination, movement and transmissions of the simulation

@@ -14,7 +14,9 @@ void switchTarget(Agent* agent, const int currentTime);
 
 int compareTwoPositions(Position position1, Position position2);
 
-void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents);
+void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Position* hubs);
+
+void distributeHubPositions(Agent* agents, Position* hubs);
 
 void runRecovery(Agent* agents, int currentTime);
 
@@ -31,5 +33,7 @@ void runVaccination(Agent* agents, const int currentTime);
 void runQuarantineProgram(Agent* agents, const int currentTime);
 
 int getTotalTimeInfected(Agent* agent, int currentTime);
+
+
 
 #endif
