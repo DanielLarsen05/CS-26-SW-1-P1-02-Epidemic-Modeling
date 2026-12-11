@@ -57,4 +57,11 @@ typedef struct {
     int isInQuarantine;
 } Agent;
 
+typedef struct {
+    int agentIndex;
+    int infectedNeighborcount;
+    int hubIndex;
+} Matrices;
+
+
 #endif

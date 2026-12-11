@@ -6,12 +6,15 @@
 #include <stdlib.h>
 #include <math.h>
 
+Matrices matrices;
+
 void moveAgent(
     Agent* agent,
     int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     const int currentTime
 ){
+
     // The position the agent will move to at the end of the function
     Position selectedPosition = {agent->position.x, agent->position.y};
     // The rating of the selected position
@@ -213,9 +216,10 @@ void runTransmissions(
         if(agents[index].state != SUSCEPTIBLE){
             continue;
         }
-        int infectedCount = getMatrixValue(agents[index].position, infectedNeighborCountMatrix);
 
-        if(getsInfected(infectedCount)) {
+        matrices.infectedNeighborcount = getMatrixValue(agents[index].position, infectedNeighborCountMatrix);
+
+        if(getsInfected(matrices.infectedNeighborcount)) {
             agents[index].state = INFECTED;
             agents[index].infectionTime = currentTime;
         }
@@ -260,8 +264,8 @@ void setInfectedNeighborCount(
                 }
 
                 // Adds 1 for all neighbors
-                int infectedCount = getMatrixValue(neighborPosition, infectedNeighborCountMatrix);
-                setMatrixValue(neighborPosition, infectedCount+1, infectedNeighborCountMatrix);
+                matrices.infectedNeighborcount = getMatrixValue(neighborPosition, infectedNeighborCountMatrix);
+                setMatrixValue(neighborPosition, matrices.infectedNeighborcount+1, infectedNeighborCountMatrix);
             }
         }
     }
@@ -273,7 +277,7 @@ int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix
 }
 
 
-int getsInfected(int infectedCount){
+int getsInfected(){
     // Converts TRANSMISSION_RISK_PERCENT to a probability between 0-1
     double p;
     if(MASKS_ACTIVE){
@@ -283,7 +287,7 @@ int getsInfected(int infectedCount){
     }
 
     // Calculates the risk of at least one of the infected neighbors transmitting the infection
-    double riskOfInfection = 1.0-pow(1.0-p, infectedCount);
+    double riskOfInfection = 1.0-pow(1.0-p, matrices.infectedNeighborcount);
 
     // rolls a random number for whether they get infected or not
     double randomNumber = (double) rand() / RAND_MAX;

@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+Matrices matrices;
 
 // Skal slettes
 void printMatrixValues(int matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int currentTime){
@@ -45,6 +46,7 @@ void printHubMatrix(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     printf("Hub matrix:\n");
     printVerticalLine(MATRIX_SIZE_X*3+1);
     printf("\n");
+
     // Iterates through the rows of the matrix
     for(int row = 0; row < MATRIX_SIZE_Y; row++){
 
@@ -57,12 +59,12 @@ void printHubMatrix(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
             // Gets the current position
             Position currentPosition = {column, row};
             // Gets the index of the hub in the current position
-            int hubIndex = getMatrixValue(currentPosition, hubMatrix);
+            matrices.hubIndex = getMatrixValue(currentPosition, hubMatrix);
 
-            if(hubIndex == EMPTY){
+            if(matrices.hubIndex == EMPTY){
                 printf("  |");
             } else{
-                printf("%2d|", hubIndex);
+                printf("%2d|", matrices.hubIndex);
             }
         }
         if(row < MATRIX_SIZE_Y-1){
@@ -91,29 +93,29 @@ void printAgentMatrix(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agen
             // Gets the current position
             Position currentPosition = {column, row};
             // Gets the index of the agent in the current position
-            int agentIndex = getMatrixValue(currentPosition, agentMatrix);
+            matrices.agentIndex = getMatrixValue(currentPosition, agentMatrix);
 
-            if(agentIndex == EMPTY){
+            if(matrices.agentIndex == EMPTY){
                 printf("   |");
                 continue;
             }
 
             // Get the state from the agent
-            State state = agents[agentIndex].state;
+            State state = agents[matrices.agentIndex].state;
             // Print the state of the agent
             switch (state)
             {
             case SUSCEPTIBLE:
-                printf("S%02d|", agentIndex);
+                printf("S%02d|", matrices.agentIndex);
                 break;
             case INFECTED:
-                printf("I%02d|", agentIndex);
+                printf("I%02d|", matrices.agentIndex);
                 break;
             case RECOVERED:
-                printf("R%02d|", agentIndex);
+                printf("R%02d|", matrices.agentIndex);
                 break;
             case VACCINATED:
-                printf("V%02d|", agentIndex);
+                printf("V%02d|", matrices.agentIndex);
                 break;
             }
         }
