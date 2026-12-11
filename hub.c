@@ -14,7 +14,7 @@ void findSpacingBetweenElements(int size, int elementSize, int dimension, int* s
         *spacing = (size - elementSize * dimension) / 2;
         *spacingRest = (size - elementSize * dimension) % 2;
 
-        // If dimension is above 1, we want dimension - 1 spacings between the elements
+    // If dimension is above 1, we want dimension - 1 spacings between the elements
     } else{
         *spacing = (size - elementSize * dimension) / (dimension - 1);
         *spacingRest = (size - elementSize * dimension) % (dimension - 1);
@@ -34,22 +34,20 @@ void spreadEvenly(
     void* array,
     void (*function)(Position, int, void*)
 ){
-    // Calculate amount of elements per row and per column
+    // Calculates amount of elements per row and per column
     int elementsPerRow = (int) ceil(sqrt((double) elementCount));
     int elementsPerColumn = ceil((double) elementCount / elementsPerRow);
 
-    // Find how many elements exists on the last row based on the rest
+    // Finds how many elements exist on the last row based on the rest
+    // If it is equal to 0, then the last row will include the same amount as the ones before
     int elementsOnLastRow = elementCount % elementsPerRow;
 
-
     int columnSpacing, rowSpacing, columnSpacingRest, rowSpacingRest;
-    // Find spacing
+    // Finds spacing
     findSpacingBetweenElements(areaWidth, elementWidth, elementsPerRow, &columnSpacing, &columnSpacingRest);
     findSpacingBetweenElements(areaHeight, elementHeight, elementsPerColumn, &rowSpacing, &rowSpacingRest);
     // Initialize index which will be where in our array we are modifying values
-    int indexElement = startIndex;
-    // Loop through all rows as long as we do not run out of elements
-
+    int elementIndex = startIndex;
 
     int sumOfPreviousRowSpacing = 0;
     if (elementsPerColumn == 1) {
@@ -61,13 +59,13 @@ void spreadEvenly(
         sumOfPreviousColumnSpacing = columnSpacing;
     }
 
-    // Loop through rows of elements then columns
-    for(int row = 0; indexElement < elementCount + startIndex; row++){
-
+    // Loop through elements and calculate their placement
+    for(int row = 0; elementIndex < elementCount + startIndex; row++){
         sumOfPreviousColumnSpacing = 0;
 
         // If there is a different amount of elements on the last row, change spacing according to this new number of elements
-        if(elementsOnLastRow > 0 && row == elementsPerColumn - 1){
+        int isOnLastRow = row == elementsPerColumn - 1;
+        if(isOnLastRow && elementsOnLastRow > 0){
             findSpacingBetweenElements(areaWidth, elementWidth, elementsOnLastRow, &columnSpacing, &columnSpacingRest);
             if (elementsOnLastRow == 1) {
                 sumOfPreviousColumnSpacing = columnSpacing;
@@ -75,7 +73,7 @@ void spreadEvenly(
         }
 
         // Loop through all elements inside of row
-        for(int column = 0; indexElement < elementCount + startIndex && column < elementsPerRow; column++){
+        for(int column = 0; elementIndex < elementCount + startIndex && column < elementsPerRow; column++){
 
             // Calculate the start position of an element
             // Agents starts from their hubs start position
@@ -84,8 +82,8 @@ void spreadEvenly(
             elementStartPosition.x = (column * elementWidth) + sumOfPreviousColumnSpacing + startPosition.x;
             elementStartPosition.y = (row * elementHeight) + sumOfPreviousRowSpacing + startPosition.y;
             // Run the function on element with the current index
-            function(elementStartPosition, indexElement, array);
-            indexElement++;
+            function(elementStartPosition, elementIndex, array);
+            elementIndex++;
 
             // Calculate if next hub needs 1 extra spacing
             if (column < columnSpacingRest) {
@@ -107,14 +105,14 @@ void spreadEvenly(
 
 // Assigns a hub to an agent
 void setupAgentHub(Position hubPosition, int index, void* agents){
-    Agent* agent = &((Agent*)agents)[index];
+    Agent* agent = &agents[index];
     agent->hubPosition = hubPosition;
     agent->target = hubPosition;
 }
 
 // Creates a hub inside the hubs array
 void setHubStartPosition(Position startPosition, int index, void* hubs){
-    Position* hub = &((Position*)hubs)[index];
+    Position* hub = &hubs[index];
     *hub = startPosition;
 }
 
@@ -177,17 +175,15 @@ void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents){
 
     // After all hubs have been created loop through them to setup hubMatrix
     for(int hubIndex = 0; hubIndex < HUB_COUNT; hubIndex++){
-
         // Get the current hub
-        Position hubStartPosition = hubs[hubIndex];
         Position hubEndPosition;
-        hubEndPosition.x = hubStartPosition.x + HUB_SIZE_X;
-        hubEndPosition.y = hubStartPosition.y + HUB_SIZE_Y;
+        hubEndPosition.x = hubs[hubIndex].x + HUB_SIZE_X;
+        hubEndPosition.y = hubs[hubIndex].y + HUB_SIZE_Y;
 
         // Write hubIndexes into the hubMatrix
         Position currentPositionInHub;
-        for(currentPositionInHub.x = hubStartPosition.x; currentPositionInHub.x < hubEndPosition.x; currentPositionInHub.x++){
-            for(currentPositionInHub.y = hubStartPosition.y; currentPositionInHub.y < hubEndPosition.y; currentPositionInHub.y++){
+        for(currentPositionInHub.x = hubs[hubIndex].x; currentPositionInHub.x < hubEndPosition.x; currentPositionInHub.x++){
+            for(currentPositionInHub.y = hubs[hubIndex].y; currentPositionInHub.y < hubEndPosition.y; currentPositionInHub.y++){
 
                 // Set hubMatrix in the currentPosition to be equal to the current hubs index
                 hubMatrix[currentPositionInHub.x][currentPositionInHub.y] = hubIndex;
