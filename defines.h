@@ -57,4 +57,10 @@ typedef struct {
     int isInQuarantine;
 } Agent;
 
+typedef struct {
+    int agentIndex;
+    int infectedNeighborCount;
+    int hubIndex;
+} Cell;
+
 #endif
