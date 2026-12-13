@@ -34,7 +34,6 @@ void spreadEvenly(
     void* array,
     void (*function)(Position, int, void*)
 ){
-    printf("%d\n", array);
     // Calculates amount of elements per row and per column
     int elementsPerRow = (int) ceil(sqrt((double) elementCount));
     int elementsPerColumn = ceil((double) elementCount / elementsPerRow);

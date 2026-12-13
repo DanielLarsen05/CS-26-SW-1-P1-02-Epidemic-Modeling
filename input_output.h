@@ -5,6 +5,8 @@
 
 void setupDataFile(FILE* f);
 
-void printDataToFile(FILE* f, Agent* agents);
+void printDataToFile(FILE* f, Agent* agents, int* infectedCounts, int* recoveredCounts, int currentTime);
+
+FILE* openFile(char* fileName);
 
 #endif

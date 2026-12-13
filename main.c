@@ -5,10 +5,14 @@
 #include <time.h>
 
 // Initializes the matrices
-Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
+int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
+int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
+int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
 
 // Initializes the agents
 Agent agents[POPULATION];
+
+MitigationPolices activePolices = {False, False, False};
 
 int currentTime;
 
@@ -16,8 +20,6 @@ int main(){
     // Instantiates the random seed based on the computer time
     srand(time(NULL));
 
-    // Runs the setup for the simulation and then runs the simulation
-    setupSimulation(matrix, agents, &currentTime);
-    runSimulation(matrix, agents, &currentTime);
+    runMultipleSimulations(matrix, agents, &activePolices, &currentTime, 10);
     return EXIT_SUCCESS;
 }

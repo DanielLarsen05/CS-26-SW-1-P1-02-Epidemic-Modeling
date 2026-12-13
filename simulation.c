@@ -19,9 +19,6 @@ void checkSimulationParameters(){
     // The total amount of cells that do not contain hubs
     int emptyCells = matrixArea - hubsCombinedArea;
 
-    // Slet senere
-    printf("Hub space = %d\nMatrix space = %d\nEmpty space = %d\n", hubsCombinedArea, matrixArea, emptyCells);
-
     // Checks if there is enough area in the matrix for the hubs
     if(hubsCombinedArea > matrixArea){
         printf("There is not enough area for the hubs in the matrix. %d/%d\n", hubsCombinedArea, matrixArea);
@@ -56,12 +53,19 @@ void setupSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,int
 }
 
 // Runs recovery, vaccination, movement and transmissions of the simulation
-void iterateSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents, int*currentTime){
+void iterateSimulation(
+    Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Agent* agents,
+    MitigationPolices* activePolices,
+    int* currentTime,
+    int* infectedCounts,
+    int* recoveredCounts
+){
     // Runs recovery for all agents
-    runRecovery(agents, *currentTime);
+    runRecovery(agents, activePolices, *currentTime);
 
     // Runs vaccination if they are active
-    if(VACCINES_ACTIVE){
+    if(activePolices->vaccinesActive){
         runVaccination(agents, *currentTime);
     }
 
@@ -69,36 +73,45 @@ void iterateSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents, 
 
     // Counts how many infected neighbors each cell has
     setInfectedNeighborCount(matrix, agents);
-    runTransmissions(matrix, agents, *currentTime);
+    runTransmissions(matrix, agents, activePolices, *currentTime);
 
     // Increase the time by 1 timestep
     *currentTime += TIMESTEP;
+    infectedCounts[*currentTime] = getInfectedCount(agents);
+    recoveredCounts[*currentTime] = getRecoveredCount(agents);
 }
 
 /*
 Creates the data file and iterates through the simulation
 while it prints the data to the file and prints the agent matrix to the terminal
 */
-void runSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,int* currentTime){
-    // Opens the output file to log data
-    FILE* file = fopen("Output/data.csv", "w");
+void runSimulation(
+    Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Agent* agents,
+    MitigationPolices* activePolices,
+    int* currentTime,
+    FILE* outputFile
+){
+    int infectedCounts[MAX_SIMULATION_TIMESTEPS];
+    int recoveredCounts[MAX_SIMULATION_TIMESTEPS];
 
-    // Checks if the output file is available 
-    if(file == NULL){
-        printf("Could not open file Output/data.txt");
-        exit(EXIT_FAILURE);
+    infectedCounts[0] = 0;
+    recoveredCounts[0] = 0;
+
+    if(outputFile != NULL){
+        // Sets up the data file
+        setupDataFile(outputFile);
+        // Writes the data for the agents into the file
+        printDataToFile(outputFile, agents, infectedCounts, recoveredCounts, *currentTime);
     }
 
-    // Sets up the data file
-    setupDataFile(file);
-    // Writes the data for the agents into the file
-    printDataToFile(file, agents);
+    if(VISUAL_MODE){
+        // Prints the hub matrix
+        printHubMatrix(hubMatrix);
 
-    // Prints the hub matrix
-    printHubMatrix(hubMatrix);
-
-    // Prints the newly created agent matrix into the terminal
-    printAgentMatrix(agentMatrix, agents, *currentTime);
+        // Prints the newly created agent matrix into the terminal
+        printAgentMatrix(agentMatrix, agents, *currentTime);
+    }
 
     // The total time the program has been running
     double timeSeconds;
@@ -109,25 +122,96 @@ void runSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,int* 
         timeSeconds = (double) clock() / CLOCKS_PER_SEC;
 
         // Moves the simulation forward one step and prints the matrix to console each step
-        iterateSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, currentTime);
-        // Checks if we want the visual print of the matrix every timestep
+        iterateSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, infectedCounts, recoveredCounts);
+        
         if(VISUAL_MODE){
             printAgentMatrix(agentMatrix, agents, *currentTime);
         }
 
-        // Writes the agent data to the output file
-        printDataToFile(file, agents);
-
-        // Implementation of print delay
+        if(outputFile != NULL){
+            // Writes the agent data to the output file
+            printDataToFile(outputFile, agents, infectedCounts, recoveredCounts, *currentTime);
+        }
         deltaSeconds = (double) clock() / CLOCKS_PER_SEC - timeSeconds;
         double waitSeconds = (double) PRINT_DELAY - deltaSeconds;
         if(VISUAL_MODE && waitSeconds > 0){
             usleep((int)(waitSeconds*1000000));
         }
     }
+}
 
-    // Closes the output file and saves the data to the file
-    fclose(file);
+void runMultipleSimulations(
+    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Agent* agents,
+    MitigationPolices* activePolices,
+    int* currentTime,
+    int runCount
+){
+    // Opens the output file to log data
+    FILE* combinedMitigationPolicyFile = openFile("Output/combined_mitigation_policies_data.csv");
+    fprintf(combinedMitigationPolicyFile, "Control, Masks, Vaccines, Quarantine, All polices\n");
+    for(int simulationIndex = 0; simulationIndex < runCount; simulationIndex++){
+        FILE* controlFile = NULL;
+        FILE* masksFile = NULL;
+        FILE* vaccinesFile = NULL;
+        FILE* quarantineFile = NULL;
+        FILE* allPolicesFile = NULL;
+        if(simulationIndex == 0){
+            controlFile = openFile("Output/control_data.csv");
+            masksFile = openFile("Output/masks_data.csv");
+            vaccinesFile = openFile("Output/vaccines_data.csv");
+            quarantineFile = openFile("Output/quarantine_data.csv");
+            allPolicesFile = openFile("Output/all_polices_data.csv");
+        }
+        // Control
+        activePolices->masksActive = False;
+        activePolices->quarantineActive = False;
+        activePolices->vaccinesActive = False;
+        setupSimulation(agentMatrix, hubMatrix, agents, currentTime);
+        runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, controlFile);
+        fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
+        fclose(controlFile);
+
+        // Masks
+        activePolices->masksActive = True;
+        activePolices->quarantineActive = False;
+        activePolices->vaccinesActive = False;
+        setupSimulation(agentMatrix, hubMatrix, agents, currentTime);
+        runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, masksFile);
+        fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
+        fclose(masksFile);
+
+        // Vaccines
+        activePolices->masksActive = False;
+        activePolices->quarantineActive = False;
+        activePolices->vaccinesActive = True;
+        setupSimulation(agentMatrix, hubMatrix, agents, currentTime);
+        runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, vaccinesFile);
+        fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
+        fclose(vaccinesFile);
+
+        // Quarantine
+        activePolices->masksActive = False;
+        activePolices->quarantineActive = True;
+        activePolices->vaccinesActive = False;
+        setupSimulation(agentMatrix, hubMatrix, agents, currentTime);
+        runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, quarantineFile);
+        fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
+        fclose(quarantineFile);
+
+        // All polices
+        activePolices->masksActive = True;
+        activePolices->quarantineActive = True;
+        activePolices->vaccinesActive = True;
+        setupSimulation(agentMatrix, hubMatrix, agents, currentTime);
+        runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, allPolicesFile);
+        fprintf(combinedMitigationPolicyFile, "%d\n", *currentTime);
+        fclose(allPolicesFile);
+        printf("%d / %d\n", simulationIndex+1, runCount);
+    }
+    fclose(combinedMitigationPolicyFile);
 }
 
 #endif

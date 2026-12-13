@@ -136,7 +136,7 @@ void spawnAgents(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,Positio
         agents[index].timeAtTargetArrival = 0;
 
         // Assigns the state of the agent
-        if(index == 0){
+        if(index < START_INFECTED_COUNT){
             agents[index].state = INFECTED;
             agents[index].infectionTime = 0;
         } else{
@@ -209,7 +209,7 @@ int compareTwoPositions(Position position1, Position position2) {
     }  return True;
 }
 
-void runRecovery(Agent* agents, int currentTime){
+void runRecovery(Agent* agents, MitigationPolices* activePolices, int currentTime){
     // Iterates through the entire agent array
     for(int index = 0; index < POPULATION ; index++){
         if(agents[index].state != INFECTED){
@@ -222,7 +222,7 @@ void runRecovery(Agent* agents, int currentTime){
         }
     }
     // If we have Quarantines active in the simulation, it runs the quarantine program
-    if(QUARANTINE_ACTIVE){
+    if(activePolices->quarantineActive){
         runQuarantineProgram(agents, currentTime);
     }
 }
@@ -230,6 +230,7 @@ void runRecovery(Agent* agents, int currentTime){
 
 void runTransmissions(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     Agent* agents,
+    MitigationPolices* activePolices,
     int currentTime
 ){
     // Iterates through the entire agent array
@@ -240,7 +241,7 @@ void runTransmissions(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
         }
         int infectedCount = getMatrixValue(agents[index].position, matrix);
 
-        if(getsInfected(infectedCount)) {
+        if(getsInfected(infectedCount, activePolices)) {
             agents[index].state = INFECTED;
             agents[index].infectionTime = currentTime;
         }
@@ -261,7 +262,7 @@ void setInfectedNeighborCount(
         }
 
         // If the agent is in quarantine and home, they should not be able to infect others
-        if(compareTwoPositions(agents[index].target, agents[index].home) && agents[index].isInQuarantine){
+        if(compareTwoPositions(agents[index].position, agents[index].home) && agents[index].isInQuarantine){
             continue;
         }
 
@@ -298,10 +299,10 @@ int getInfectedNeighborCount(const Agent* agent, Cell matrix[MATRIX_SIZE_X][MATR
 }
 
 
-int getsInfected(int infectedCount){
+int getsInfected(int infectedCount, MitigationPolices* activePolices){
     // Converts TRANSMISSION_RISK_PERCENT to a probability between 0-1
     double p;
-    if(MASKS_ACTIVE){
+    if(activePolices->masksActive){
         p = TRANSMISSION_RISK_MASK_PERCENT/100.0;
     } else{
         p = TRANSMISSION_RISK_PERCENT/100.0;
@@ -370,6 +371,66 @@ void runVaccination(Agent* agents, const int currentTime) {
         }
     }
 }
+// checks the infected to find the highest amount
+void highestAmountOfInfected(int* currentInfectedHigh, Agent *agents) {
+    int infectedCount = getInfectedCount(agents);
+    if (infectedCount > *currentInfectedHigh) {*currentInfectedHigh = infectedCount;}
+}
+// checks the difference between this time step and last time step in amount of infected
+int amountOfInfectedThisRound(Agent *agents, int* infectedCounts, int* recoveredCounts, int currentTime) {
+    int infectedCount = infectedCounts[currentTime];
+    int newRecovered = recoveredCounts[currentTime] - recoveredCounts[currentTime-1];
+    int infectedCountLastRound = infectedCounts[currentTime-1];
+    return infectedCount + newRecovered - infectedCountLastRound;
+}
+// checks the difference between this time step and last time step in amount of recovered
+int amountOfRecoveredThisRound(Agent *agents, int recoveredCountLastRound) {
+    int RecoveredCount = getRecoveredCount(agents);
+    return RecoveredCount - recoveredCountLastRound;
+}
+// caculate the basic repoduction number
+double basicReproductionNumber(Agent *agents, int* infectedCounts, int* recoveredCounts, int currentTime) {
+    int sumOfPreviousNewInfected = 0;
+    int sumOfPreviousTotalInfected = 0;
+    int timestepsToGoThrough = INFECTION_DURATION/5;
+    int startingTimestep = currentTime - timestepsToGoThrough;
+    if(startingTimestep <= 0){
+        return 0;
+    }
+    for(int timestep = startingTimestep; timestep <= currentTime; timestep++){
+        int newInfected = amountOfInfectedThisRound(agents, infectedCounts, recoveredCounts, timestep);
+        sumOfPreviousNewInfected += newInfected;
+        sumOfPreviousTotalInfected += infectedCounts[timestep];
+    }
+    double averageNewInfections = (double) sumOfPreviousNewInfected / timestepsToGoThrough;
+    double averageTotalInfected = (double) sumOfPreviousTotalInfected / timestepsToGoThrough;
+    double reproductionNumber = averageNewInfections / averageTotalInfected * INFECTION_DURATION;
+    //printf("sum of new I = %d sum of I = %d\n", sumOfPreviousNewInfected, sumOfPreviousTotalInfected);
+    //printf("R0 = %lf avg new I = %lf avg I = %lf\n", reproductionNumber, averageNewInfections, averageTotalInfected);
+    return reproductionNumber;
+}
+// if there is a break in the amount of infected it will display it
+void turnBetweenGettingInfected(int *timeSinceLastInfected, int *infectedCountThisRound) {
+    if (infectedCountThisRound == 0) {timeSinceLastInfected++;}
+    else {timeSinceLastInfected = 0;}
+}
+// finder medianen
+void medianOverTimesteps(int *infectedPerTimesteps[MAX_SIMULATION_TIMESTEPS], int *infectedCountThisRound, int currentTime,Agent *agent, int *medianOfInfected){
+    *infectedPerTimesteps[currentTime] = *infectedCountThisRound;
+    if (currentTime == MAX_SIMULATION_TIMESTEPS || getInfectedCount(agent) == 0) {
+        if (*infectedPerTimesteps[currentTime/2] % 2 != 0) {
+            *medianOfInfected = (*infectedPerTimesteps[currentTime/2] + *infectedPerTimesteps[currentTime/2]) / 2;
+        } else{
+            *medianOfInfected = *infectedPerTimesteps[currentTime/2];
+        }
+    }
+}
+// gennemsnit af infected over alle timesteps
+void averageOverTimesteps(int *infectedCountThisRound, int *totalAmountOfInfected,int *averageAmountOfInfected, Agent *agent, int currentTime) {
+    *totalAmountOfInfected = *totalAmountOfInfected + *infectedCountThisRound;
+    if (currentTime == MAX_SIMULATION_TIMESTEPS || getInfectedCount(agent) == 0) {*averageAmountOfInfected = *totalAmountOfInfected/currentTime;}
+}
+
 
 int getTotalTimeInfected(Agent* agent, int currentTime){
     return currentTime - agent->infectionTime;
