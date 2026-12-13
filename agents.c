@@ -278,7 +278,7 @@ void setInfectedNeighborCount(
         }
 
         // If the agent is in quarantine and home, they should not be able to infect others
-        if(compareTwoPositions(agents[index].target, agents[index].home) && agents[index].isInQuarantine){
+        if(compareTwoPositions(agents[index].position, agents[index].home) && agents[index].isInQuarantine){
             continue;
         }
 
