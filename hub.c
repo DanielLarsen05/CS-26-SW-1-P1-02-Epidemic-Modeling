@@ -119,9 +119,9 @@ void setHubStartPosition(Position startPosition, int index, void* hubs){
 
 
 // Spawns all hubs using the spreadEvenly() function and assigns agents to each hub using the spreadEvenly() function
-void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Position* hubs){
+void spawnHubs(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Position* hubs){
     // Initialize the hubMatrix by setting all elements to EMPTY
-    emptyMatrix(hubMatrix);
+    matrixEmptyHubIndex(matrix);
 
 
     // Setup start positions for hubs starting from position (0, 0)
@@ -151,7 +151,7 @@ void spawnHubs(int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Posit
         for(currentPositionInHub.x = hubs[hubIndex].x; currentPositionInHub.x < hubEndPosition.x; currentPositionInHub.x++){
             for(currentPositionInHub.y = hubs[hubIndex].y; currentPositionInHub.y < hubEndPosition.y; currentPositionInHub.y++){
                 // Set hubMatrix in the currentPosition to be equal to the current hubs index
-                hubMatrix[currentPositionInHub.x][currentPositionInHub.y] = hubIndex;
+                matrix[currentPositionInHub.x][currentPositionInHub.y].hubIndex = hubIndex;
             }
         }
     }

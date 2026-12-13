@@ -6,35 +6,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
-// Skal slettes
-void printMatrixValues(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int currentTime){
-    // Writes the current timestep of the simulation
-    printf("Time: %d\n", currentTime);
-
-    for(int row = 0; row < MATRIX_SIZE_Y; row++){
-
-        // If it's the first line, it just makes a |, while on other layers it creates a new line before doing so
-        if(row == 0){
-            printf("|");
-        } else{
-            printf("\n|");
-        }
-
-        for(int column = 0; column < MATRIX_SIZE_X; column++){
-
-            // Write out the index number state in the cell, or nothing if empty
-            // Followed by another |
-            Position currentPosition = {column, row};
-            int value = getMatrixValue(currentPosition, matrix);
-            printf("%2d|", value);
-        }
-    }
-
-    // Creates 2 new lines so there's a gap for the next timestep to be printed
-    printf("\n\n");
-}
-
 void printVerticalLine(int length){
     for(int i = 0; i < length; i++){
         printf("-");
@@ -57,7 +28,7 @@ void printHubMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
             // Gets the current position
             Position currentPosition = {column, row};
             // Gets the index of the hub in the current position
-            int hubIndex = getMatrixValue(currentPosition, matrix);
+            int hubIndex = matrix[currentPosition.x][currentPosition.y].hubIndex;
 
             if(hubIndex == EMPTY){
                 printf("  |");
@@ -91,7 +62,7 @@ void printAgentMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, 
             // Gets the current position
             Position currentPosition = {column, row};
             // Gets the index of the agent in the current position
-            int agentIndex = getMatrixValue(currentPosition, matrix);
+            int agentIndex = matrix[currentPosition.x][currentPosition.y].agentIndex;
 
             if(agentIndex == EMPTY){
                 printf("   |");
@@ -127,20 +98,26 @@ void printAgentMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, 
     printf("\n\n");
 }
 
-void resetMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
+void matrixResetInfectedNeighborCount(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     for(int row = 0; row < MATRIX_SIZE_Y; row++){
-        for(int column = 0; column < MATRIX_SIZE_Y; column++){
-            Position currentPosition = {column, row};
-            setMatrixValue(currentPosition, 0, matrix);
+        for(int column = 0; column < MATRIX_SIZE_X; column++){
+            matrix[column][row].infectedNeighborCount = 0;
         }
     }
 }
 
-void emptyMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
+void matrixEmptyHubIndex(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     for(int row = 0; row < MATRIX_SIZE_Y; row++){
-        for(int column = 0; column < MATRIX_SIZE_Y; column++){
-            Position currentPosition = {column, row};
-            setMatrixValue(currentPosition, EMPTY, matrix);
+        for(int column = 0; column < MATRIX_SIZE_X; column++){
+            matrix[column][row].hubIndex = EMPTY;
+        }
+    }
+}
+
+void matrixEmptyAgentIndex(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
+    for(int row = 0; row < MATRIX_SIZE_Y; row++){
+        for(int column = 0; column < MATRIX_SIZE_X; column++){
+            matrix[column][row].agentIndex = EMPTY;
         }
     }
 }
@@ -157,7 +134,7 @@ Position getRandomEmptyPosition(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     // Takes a random position
     Position randomPosition = getRandomPosition();
     // If it's not empty, it will continue taking a new position until it gets an empty position
-    while(getMatrixValue(randomPosition, matrix) != EMPTY || getMatrixValue(randomPosition, matrix) != EMPTY){
+    while(matrix[randomPosition.x][randomPosition.y].agentIndex != EMPTY || matrix[randomPosition.x][randomPosition.y].hubIndex != EMPTY){
         randomPosition = getRandomPosition();
     }
 

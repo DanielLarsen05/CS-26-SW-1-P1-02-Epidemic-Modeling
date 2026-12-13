@@ -7,13 +7,13 @@
 #define TIMESTEP 1
 
 // Setup simulation
-#define POPULATION 3000
-#define MATRIX_SIZE_X 100
-#define MATRIX_SIZE_Y 100
+#define POPULATION 100
+#define MATRIX_SIZE_X 20
+#define MATRIX_SIZE_Y 20
     // Hubs
-    #define HUB_COUNT 30
-    #define HUB_SIZE_X 10
-    #define HUB_SIZE_Y 10
+    #define HUB_COUNT 10
+    #define HUB_SIZE_X 4
+    #define HUB_SIZE_Y 4
     #define RESTING_TIME 3 // The amount of time agents will use to rest once they reach their target
 #define TRANSMISSION_RISK_PERCENT 0.1
 #define TRANSMISSION_RISK_MASK_PERCENT 0.05
@@ -60,5 +60,11 @@ typedef struct {
     Position target;
     int isInQuarantine;
 } Agent;
+
+typedef struct {
+    int agentIndex;
+    int infectedNeighborCount;
+    int hubIndex;
+} Cell;
 
 #endif

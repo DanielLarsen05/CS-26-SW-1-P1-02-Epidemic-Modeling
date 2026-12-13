@@ -46,12 +46,12 @@ void moveAgent(Agent* agent,Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],const int 
             }
 
             // Skips occupied cells
-            if(getMatrixValue(neighborPosition, matrix) != EMPTY){
+            if(matrix[neighborPosition.x][neighborPosition.y].agentIndex != EMPTY){
                 continue;
             }
 
             // Skips positions inside hubs the agent does not have access to
-            if(getMatrixValue(neighborPosition, matrix) != EMPTY && getMatrixValue(neighborPosition, matrix) != agent->hubIndex){
+            if(matrix[neighborPosition.x][neighborPosition.y].hubIndex != EMPTY && matrix[neighborPosition.x][neighborPosition.y].hubIndex != agent->hubIndex){
                 continue;
             }
 
@@ -72,9 +72,9 @@ void moveAgent(Agent* agent,Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],const int 
     }
 
     // Updates the agent's position in the matrix
-    int index = getMatrixValue(agent->position, matrix);
-    setMatrixValue(selectedPosition, index, matrix);
-    setMatrixValue(agent->position, EMPTY, matrix);
+    int index = matrix[agent->position.x][agent->position.y].agentIndex;
+    matrix[selectedPosition.x][selectedPosition.y].agentIndex = index;
+    matrix[agent->position.x][agent->position.y].agentIndex = EMPTY;
 
     // Updates the agent's position
     agent->previousPosition = agent->position;
@@ -120,7 +120,7 @@ Position calculateTargetDirection(Agent* agent) {
 
 // Assigns the starting position, states, quarantine of all agents
 void spawnAgents(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,Position* hubs){
-    emptyMatrix(matrix);
+    matrixEmptyAgentIndex(matrix);
     
     // Assigns the values to the agents fields
     for(int index = 0; index < POPULATION; index++){
@@ -129,7 +129,7 @@ void spawnAgents(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,Positio
 
         // Assigns starting position
         agents[index].position = randomPosition;
-        setMatrixValue(randomPosition, index, matrix);
+        matrix[randomPosition.x][randomPosition.y].agentIndex = index;
         agents[index].previousPosition = randomPosition;
         agents[index].home = randomPosition;
 
@@ -239,7 +239,7 @@ void runTransmissions(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
         if(agents[index].state != SUSCEPTIBLE){
             continue;
         }
-        int infectedCount = getMatrixValue(agents[index].position, matrix);
+        int infectedCount = matrix[agents[index].position.x][agents[index].position.y].infectedNeighborCount;
 
         if(getsInfected(infectedCount, activePolices)) {
             agents[index].state = INFECTED;
@@ -253,7 +253,7 @@ void setInfectedNeighborCount(
     const Agent* agents
 ){
     // Resets the infected neighbor matrix
-    resetMatrix(matrix);
+    matrixResetInfectedNeighborCount(matrix);
 
     // Iterates through the entire agent array
     for(int index = 0; index < POPULATION; index++){
@@ -286,16 +286,10 @@ void setInfectedNeighborCount(
                 }
 
                 // Adds 1 for all neighbors
-                int infectedCount = getMatrixValue(neighborPosition, matrix);
-                setMatrixValue(neighborPosition, infectedCount+1, matrix);
+                matrix[neighborPosition.x][neighborPosition.y].infectedNeighborCount += 1;
             }
         }
     }
-}
-
-
-int getInfectedNeighborCount(const Agent* agent, Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
-    return getMatrixValue(agent->position, matrix);
 }
 
 
@@ -371,11 +365,6 @@ void runVaccination(Agent* agents, const int currentTime) {
         }
     }
 }
-// checks the infected to find the highest amount
-void highestAmountOfInfected(int* currentInfectedHigh, Agent *agents) {
-    int infectedCount = getInfectedCount(agents);
-    if (infectedCount > *currentInfectedHigh) {*currentInfectedHigh = infectedCount;}
-}
 // checks the difference between this time step and last time step in amount of infected
 int amountOfInfectedThisRound(Agent *agents, int* infectedCounts, int* recoveredCounts, int currentTime) {
     int infectedCount = infectedCounts[currentTime];
@@ -408,32 +397,6 @@ double basicReproductionNumber(Agent *agents, int* infectedCounts, int* recovere
     //printf("sum of new I = %d sum of I = %d\n", sumOfPreviousNewInfected, sumOfPreviousTotalInfected);
     //printf("R0 = %lf avg new I = %lf avg I = %lf\n", reproductionNumber, averageNewInfections, averageTotalInfected);
     return reproductionNumber;
-}
-// if there is a break in the amount of infected it will display it
-void turnBetweenGettingInfected(int *timeSinceLastInfected, int *infectedCountThisRound) {
-    if (infectedCountThisRound == 0) {timeSinceLastInfected++;}
-    else {timeSinceLastInfected = 0;}
-}
-// finder medianen
-void medianOverTimesteps(int *infectedPerTimesteps[MAX_SIMULATION_TIMESTEPS], int *infectedCountThisRound, int currentTime,Agent *agent, int *medianOfInfected){
-    *infectedPerTimesteps[currentTime] = *infectedCountThisRound;
-    if (currentTime == MAX_SIMULATION_TIMESTEPS || getInfectedCount(agent) == 0) {
-        if (*infectedPerTimesteps[currentTime/2] % 2 != 0) {
-            *medianOfInfected = (*infectedPerTimesteps[currentTime/2] + *infectedPerTimesteps[currentTime/2]) / 2;
-        } else{
-            *medianOfInfected = *infectedPerTimesteps[currentTime/2];
-        }
-    }
-}
-// gennemsnit af infected over alle timesteps
-void averageOverTimesteps(int *infectedCountThisRound, int *totalAmountOfInfected,int *averageAmountOfInfected, Agent *agent, int currentTime) {
-    *totalAmountOfInfected = *totalAmountOfInfected + *infectedCountThisRound;
-    if (currentTime == MAX_SIMULATION_TIMESTEPS || getInfectedCount(agent) == 0) {*averageAmountOfInfected = *totalAmountOfInfected/currentTime;}
-}
-
-
-int getTotalTimeInfected(Agent* agent, int currentTime){
-    return currentTime - agent->infectionTime;
 }
 
 

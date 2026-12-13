@@ -19,16 +19,6 @@ void printDataToFile(FILE* f, Agent* agents, int* infectedCounts, int* recovered
     int countOfVaccinated = getVaccinatedCount(agents);
     double ReproductionNumber = basicReproductionNumber(agents, infectedCounts, recoveredCounts, currentTime);
 
-    /*int HighestInfectedAmount = *currentInfectedHigh;
-    int infectedOneRound = *infectedCountThisRound;
-    int infectedLastRound = *infectedCountLastRound;
-    int RecoveredOneRound = *RecoveredCountThisRound;
-    int RecoveredLastRound = *RecoveredCountLastRound;
-    int timeLastInfected = *timeSinceLastInfected;
-    int totalInfectedTimestep = *totalAmountOfInfected;
-    int averageInfected = *averageAmountOfInfected;*/
-
-    //fprintf(f, "HighestInfectedAmount: %d, infectedOneRound: %d,infectedOneRound: %d,RecoveredOneRound: %d,\n RecoveredLastRound: %d,ReproductionNumber: %d,timeLastInfected: %d,totalInfectedTimestep: %d,averageInfected: %d",HighestInfectedAmount,infectedOneRound,infectedLastRound,RecoveredOneRound,RecoveredLastRound,ReproductionNumber,timeLastInfected,totalInfectedTimestep,averageInfected);
     fprintf(f, "%d, %d, %d, %d, %lf\n", countOfSusceptible, countOfInfected, countOfRecovered, countOfVaccinated, ReproductionNumber);
 }
 

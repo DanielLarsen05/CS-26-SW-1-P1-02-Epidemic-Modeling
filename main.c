@@ -5,9 +5,7 @@
 #include <time.h>
 
 // Initializes the matrices
-int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
-int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
-int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
+Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y];
 
 // Initializes the agents
 Agent agents[POPULATION];

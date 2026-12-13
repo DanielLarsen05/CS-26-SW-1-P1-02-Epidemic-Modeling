@@ -49,7 +49,7 @@ void setupSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,int
 
     Position hubs[HUB_COUNT];
     spawnHubs(matrix, agents, hubs);
-    spawnAgents(matrix, matrix, agents, hubs);
+    spawnAgents(matrix, agents, hubs);
 }
 
 // Runs recovery, vaccination, movement and transmissions of the simulation
@@ -107,10 +107,10 @@ void runSimulation(
 
     if(VISUAL_MODE){
         // Prints the hub matrix
-        printHubMatrix(hubMatrix);
+        printHubMatrix(matrix);
 
         // Prints the newly created agent matrix into the terminal
-        printAgentMatrix(agentMatrix, agents, *currentTime);
+        printAgentMatrix(matrix, agents, *currentTime);
     }
 
     // The total time the program has been running
@@ -122,10 +122,10 @@ void runSimulation(
         timeSeconds = (double) clock() / CLOCKS_PER_SEC;
 
         // Moves the simulation forward one step and prints the matrix to console each step
-        iterateSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, infectedCounts, recoveredCounts);
+        iterateSimulation(matrix, agents, activePolices, currentTime, infectedCounts, recoveredCounts);
         
         if(VISUAL_MODE){
-            printAgentMatrix(agentMatrix, agents, *currentTime);
+            printAgentMatrix(matrix, agents, *currentTime);
         }
 
         if(outputFile != NULL){
@@ -141,9 +141,7 @@ void runSimulation(
 }
 
 void runMultipleSimulations(
-    int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
-    int hubMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
+    Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     Agent* agents,
     MitigationPolices* activePolices,
     int* currentTime,
@@ -169,8 +167,8 @@ void runMultipleSimulations(
         activePolices->masksActive = False;
         activePolices->quarantineActive = False;
         activePolices->vaccinesActive = False;
-        setupSimulation(agentMatrix, hubMatrix, agents, currentTime);
-        runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, controlFile);
+        setupSimulation(matrix, agents, currentTime);
+        runSimulation(matrix, agents, activePolices, currentTime, controlFile);
         fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
         fclose(controlFile);
 
@@ -178,8 +176,8 @@ void runMultipleSimulations(
         activePolices->masksActive = True;
         activePolices->quarantineActive = False;
         activePolices->vaccinesActive = False;
-        setupSimulation(agentMatrix, hubMatrix, agents, currentTime);
-        runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, masksFile);
+        setupSimulation(matrix, agents, currentTime);
+        runSimulation(matrix, agents, activePolices, currentTime, masksFile);
         fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
         fclose(masksFile);
 
@@ -187,8 +185,8 @@ void runMultipleSimulations(
         activePolices->masksActive = False;
         activePolices->quarantineActive = False;
         activePolices->vaccinesActive = True;
-        setupSimulation(agentMatrix, hubMatrix, agents, currentTime);
-        runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, vaccinesFile);
+        setupSimulation(matrix, agents, currentTime);
+        runSimulation(matrix, agents, activePolices, currentTime, vaccinesFile);
         fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
         fclose(vaccinesFile);
 
@@ -196,8 +194,8 @@ void runMultipleSimulations(
         activePolices->masksActive = False;
         activePolices->quarantineActive = True;
         activePolices->vaccinesActive = False;
-        setupSimulation(agentMatrix, hubMatrix, agents, currentTime);
-        runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, quarantineFile);
+        setupSimulation(matrix, agents, currentTime);
+        runSimulation(matrix, agents, activePolices, currentTime, quarantineFile);
         fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
         fclose(quarantineFile);
 
@@ -205,8 +203,8 @@ void runMultipleSimulations(
         activePolices->masksActive = True;
         activePolices->quarantineActive = True;
         activePolices->vaccinesActive = True;
-        setupSimulation(agentMatrix, hubMatrix, agents, currentTime);
-        runSimulation(agentMatrix, infectedNeighborCountMatrix, hubMatrix, agents, activePolices, currentTime, allPolicesFile);
+        setupSimulation(matrix, agents, currentTime);
+        runSimulation(matrix, agents, activePolices, currentTime, allPolicesFile);
         fprintf(combinedMitigationPolicyFile, "%d\n", *currentTime);
         fclose(allPolicesFile);
         printf("%d / %d\n", simulationIndex+1, runCount);
