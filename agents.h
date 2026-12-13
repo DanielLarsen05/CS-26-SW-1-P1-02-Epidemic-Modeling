@@ -30,8 +30,8 @@ void runVaccination(Agent* agents, const int currentTime, int* indexOfLastVaccin
 
 void runQuarantineProgram(Agent* agents, const int currentTime);
 
-int getNewInfected(int* infectedCounts, int* recoveredCounts, int currentTime);
+int getNewInfectedAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep);
 
-double getBasicReproductionNumber(int* infectedCounts, int* recoveredCounts, int currentTime);
+double getBasicReproductionNumberAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep);
 
 #endif

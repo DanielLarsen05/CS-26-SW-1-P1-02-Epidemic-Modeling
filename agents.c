@@ -359,26 +359,26 @@ void runVaccination(Agent* agents, const int currentTime, int* indexOfLastVaccin
 }
 
 // Checks the difference between this time step and last time step in amount of infected
-int getNewInfected(int* infectedCounts, int* recoveredCounts, int currentTime) {
-    int infectedCount = infectedCounts[currentTime];
-    int newRecovered = recoveredCounts[currentTime] - recoveredCounts[currentTime-1];
-    int infectedCountLastRound = infectedCounts[currentTime-1];
+int getNewInfectedAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep) {
+    int infectedCount = infectedCounts[timestep];
+    int newRecovered = recoveredCounts[timestep] - recoveredCounts[timestep-1];
+    int infectedCountLastRound = infectedCounts[timestep-1];
     return infectedCount + newRecovered - infectedCountLastRound;
 }
 
 // Caculate the basic repoduction number
-double getBasicReproductionNumber(int* infectedCounts, int* recoveredCounts, int currentTime) {
+double getBasicReproductionNumberAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep) {
     int sumOfPreviousNewInfected = 0;
     int sumOfPreviousTotalInfected = 0;
     int timestepsToGoThrough = INFECTION_DURATION/5;
-    int startingTimestep = currentTime - timestepsToGoThrough;
+    int startingTimestep = timestep - timestepsToGoThrough;
     if(startingTimestep <= 0){
         return 0;
     }
-    for(int timestep = startingTimestep; timestep <= currentTime; timestep++){
-        int newInfected = amountOfInfectedThisRound(infectedCounts, recoveredCounts, timestep);
+    for(int currentTimestep = startingTimestep; currentTimestep <= timestep; currentTimestep++){
+        int newInfected = getNewInfectedAtTimestep(infectedCounts, recoveredCounts, currentTimestep);
         sumOfPreviousNewInfected += newInfected;
-        sumOfPreviousTotalInfected += infectedCounts[timestep];
+        sumOfPreviousTotalInfected += infectedCounts[currentTimestep];
     }
     double averageNewInfections = (double) sumOfPreviousNewInfected / timestepsToGoThrough;
     double averageTotalInfected = (double) sumOfPreviousTotalInfected / timestepsToGoThrough;
