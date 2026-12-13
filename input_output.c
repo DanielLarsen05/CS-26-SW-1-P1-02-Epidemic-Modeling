@@ -5,10 +5,12 @@
 #include "defines.h"
 #include "agents.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 void setupDataFile(FILE* f){
     fprintf(f, "Susceptible, Infected, Recovered, Vaccinated, Reproduction Number\n");
 }
+
 // int *currentInfectedHigh,int *infectedCountThisRound,int *infectedCountLastRound,int *totalAmountOfInfected, int *averageAmountOfInfected,int *RecoveredCountThisRound,int *RecoveredCountLastRound, int *basicReproductionNumber, int *timeSinceLastInfected
 void printDataToFile(FILE* f, Agent* agents, int* infectedCounts, int* recoveredCounts, int currentTime){
     int countOfSusceptible = getSusceptibleCount(agents);
@@ -28,6 +30,15 @@ void printDataToFile(FILE* f, Agent* agents, int* infectedCounts, int* recovered
 
     //fprintf(f, "HighestInfectedAmount: %d, infectedOneRound: %d,infectedOneRound: %d,RecoveredOneRound: %d,\n RecoveredLastRound: %d,ReproductionNumber: %d,timeLastInfected: %d,totalInfectedTimestep: %d,averageInfected: %d",HighestInfectedAmount,infectedOneRound,infectedLastRound,RecoveredOneRound,RecoveredLastRound,ReproductionNumber,timeLastInfected,totalInfectedTimestep,averageInfected);
     fprintf(f, "%d, %d, %d, %d, %lf\n", countOfSusceptible, countOfInfected, countOfRecovered, countOfVaccinated, ReproductionNumber);
+}
+
+FILE* openFile(char* fileName){
+    FILE* file = fopen(fileName, "w");
+    if(file == NULL){
+        printf("Could not open file %s", fileName);
+        exit(EXIT_FAILURE);
+    }
+    return file;
 }
 
 #endif

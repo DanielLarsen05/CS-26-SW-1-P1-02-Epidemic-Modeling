@@ -15,9 +15,10 @@
     #define HUB_SIZE_X 10
     #define HUB_SIZE_Y 10
     #define RESTING_TIME 3 // The amount of time agents will use to rest once they reach their target
-#define TRANSMISSION_RISK_PERCENT 1
-#define TRANSMISSION_RISK_MASK_PERCENT 2
+#define TRANSMISSION_RISK_PERCENT 0.1
+#define TRANSMISSION_RISK_MASK_PERCENT 0.05
 #define INFECTION_DURATION 500
+#define START_INFECTED_COUNT 10
 #define MAX_SIMULATION_TIMESTEPS 100000
 
 // Printing
@@ -25,12 +26,15 @@
 #define PRINT_DELAY 0.0
 
 // Mitigation policies
-#define MASKS_ACTIVE False
-#define VACCINES_ACTIVE False
-#define QUARANTINE_ACTIVE False
 #define VACCINATION_START 10 // the timestep where agents get vaccinated
 #define VACCINATION_RATE 2 // how many that can get vaccinated per timestep
 #define QUARANTINE_DETECTION_TIME 4 //how long the agents has before they get sent to quarantine.
+
+typedef struct {
+    int masksActive;
+    int vaccinesActive;
+    int quarantineActive;
+} MitigationPolices;
 
 typedef enum {
     SUSCEPTIBLE,
@@ -56,11 +60,5 @@ typedef struct {
     Position target;
     int isInQuarantine;
 } Agent;
-
-typedef struct {
-    int agentIndex;
-    int infectedNeighborCount;
-    int hubIndex;
-} Cell;
 
 #endif

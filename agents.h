@@ -18,15 +18,15 @@ void spawnAgents(int agentMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], int hubMatrix[MA
 
 void distributeHubPositions(Agent* agents, Position* hubs);
 
-void runRecovery(Agent* agents, int currentTime);
+void runRecovery(Agent* agents, MitigationPolices* activePolices, int currentTime);
 
-void runTransmissions(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime);
+void runTransmissions(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int currentTime);
 
 void setInfectedNeighborCount(int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], const Agent* agents);
 
 int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]);
 
-int getsInfected(int infectedCount);
+int getsInfected(int infectedCount, MitigationPolices* activePolices);
 
 void runVaccination(Agent* agents, const int currentTime);
 

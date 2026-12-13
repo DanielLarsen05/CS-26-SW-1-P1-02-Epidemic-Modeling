@@ -151,7 +151,7 @@ void spawnAgents(
         agents[index].timeAtTargetArrival = 0;
 
         // Assigns the state of the agent
-        if(index == 0){
+        if(index < START_INFECTED_COUNT){
             agents[index].state = INFECTED;
             agents[index].infectionTime = 0;
         } else{
@@ -224,7 +224,7 @@ int compareTwoPositions(Position position1, Position position2) {
     }  return True;
 }
 
-void runRecovery(Agent* agents, int currentTime){
+void runRecovery(Agent* agents, MitigationPolices* activePolices, int currentTime){
     // Iterates through the entire agent array
     for(int index = 0; index < POPULATION ; index++){
         if(agents[index].state != INFECTED){
@@ -237,7 +237,7 @@ void runRecovery(Agent* agents, int currentTime){
         }
     }
     // If we have Quarantines active in the simulation, it runs the quarantine program
-    if(QUARANTINE_ACTIVE){
+    if(activePolices->quarantineActive){
         runQuarantineProgram(agents, currentTime);
     }
 }
@@ -246,6 +246,7 @@ void runRecovery(Agent* agents, int currentTime){
 void runTransmissions(
     int infectedNeighborCountMatrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     Agent* agents,
+    MitigationPolices* activePolices,
     int currentTime
 ){
     // Iterates through the entire agent array
@@ -256,7 +257,7 @@ void runTransmissions(
         }
         int infectedCount = getMatrixValue(agents[index].position, infectedNeighborCountMatrix);
 
-        if(getsInfected(infectedCount)) {
+        if(getsInfected(infectedCount, activePolices)) {
             agents[index].state = INFECTED;
             agents[index].infectionTime = currentTime;
         }
@@ -314,10 +315,10 @@ int getInfectedNeighborCount(const Agent* agent, int infectedNeighborCountMatrix
 }
 
 
-int getsInfected(int infectedCount){
+int getsInfected(int infectedCount, MitigationPolices* activePolices){
     // Converts TRANSMISSION_RISK_PERCENT to a probability between 0-1
     double p;
-    if(MASKS_ACTIVE){
+    if(activePolices->masksActive){
         p = TRANSMISSION_RISK_MASK_PERCENT/100.0;
     } else{
         p = TRANSMISSION_RISK_PERCENT/100.0;
