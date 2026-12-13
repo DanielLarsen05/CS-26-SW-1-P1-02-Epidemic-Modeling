@@ -3,7 +3,6 @@
 #include "defines.h"
 #include "matrix.h"
 #include <math.h>
-#include <stdio.h>
 
 void findSpacingBetweenElements(int areaLength, int elementSize, int elementCount, int* spacing, int* spacingRest){
     // Spacing is calculated by getting the total amount of spacing and dividing that with the number of spacings we want

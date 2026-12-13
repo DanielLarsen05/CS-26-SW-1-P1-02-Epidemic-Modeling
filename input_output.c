@@ -3,7 +3,6 @@
 #include "input_output.h"
 #include "matrix.h"
 #include "defines.h"
-#include "agents.h"
 #include <stdio.h>
 #include <stdlib.h>
 

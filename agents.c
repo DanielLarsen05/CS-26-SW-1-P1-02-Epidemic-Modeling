@@ -3,7 +3,6 @@
 #include "agents.h"
 #include "matrix.h"
 #include "hub.h"
-#include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 
@@ -359,20 +358,16 @@ void runVaccination(Agent* agents, const int currentTime, int* indexOfLastVaccin
     }
 }
 
-// checks the difference between this time step and last time step in amount of infected
-int amountOfInfectedThisRound(Agent *agents, int* infectedCounts, int* recoveredCounts, int currentTime) {
+// Checks the difference between this time step and last time step in amount of infected
+int getNewInfected(int* infectedCounts, int* recoveredCounts, int currentTime) {
     int infectedCount = infectedCounts[currentTime];
     int newRecovered = recoveredCounts[currentTime] - recoveredCounts[currentTime-1];
     int infectedCountLastRound = infectedCounts[currentTime-1];
     return infectedCount + newRecovered - infectedCountLastRound;
 }
-// checks the difference between this time step and last time step in amount of recovered
-int amountOfRecoveredThisRound(Agent *agents, int recoveredCountLastRound) {
-    int RecoveredCount = getRecoveredCount(agents);
-    return RecoveredCount - recoveredCountLastRound;
-}
-// caculate the basic repoduction number
-double basicReproductionNumber(Agent *agents, int* infectedCounts, int* recoveredCounts, int currentTime) {
+
+// Caculate the basic repoduction number
+double getBasicReproductionNumber(int* infectedCounts, int* recoveredCounts, int currentTime) {
     int sumOfPreviousNewInfected = 0;
     int sumOfPreviousTotalInfected = 0;
     int timestepsToGoThrough = INFECTION_DURATION/5;
@@ -381,7 +376,7 @@ double basicReproductionNumber(Agent *agents, int* infectedCounts, int* recovere
         return 0;
     }
     for(int timestep = startingTimestep; timestep <= currentTime; timestep++){
-        int newInfected = amountOfInfectedThisRound(agents, infectedCounts, recoveredCounts, timestep);
+        int newInfected = amountOfInfectedThisRound(infectedCounts, recoveredCounts, timestep);
         sumOfPreviousNewInfected += newInfected;
         sumOfPreviousTotalInfected += infectedCounts[timestep];
     }

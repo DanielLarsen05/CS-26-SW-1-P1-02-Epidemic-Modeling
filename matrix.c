@@ -1,7 +1,6 @@
 #ifndef MATRIX_C
 #define MATRIX_C
 #include "defines.h"
-#include "agents.h"
 #include "matrix.h"
 #include <stdio.h>
 #include <stdlib.h>
