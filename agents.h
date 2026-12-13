@@ -26,7 +26,7 @@ void setInfectedNeighborCount(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], const A
 
 int getsInfected(int infectedCount, MitigationPolices* activePolices);
 
-void runVaccination(Agent* agents, const int currentTime);
+void runVaccination(Agent* agents, const int currentTime, int* indexOfLastVaccinated);
 
 void runQuarantineProgram(Agent* agents, const int currentTime);
 

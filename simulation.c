@@ -59,14 +59,15 @@ void iterateSimulation(
     MitigationPolices* activePolices,
     int* currentTime,
     int* infectedCounts,
-    int* recoveredCounts
+    int* recoveredCounts,
+    int* indexOfLastVaccinated
 ){
     // Runs recovery for all agents
     runRecovery(agents, activePolices, *currentTime);
 
     // Runs vaccination if they are active
     if(activePolices->vaccinesActive){
-        runVaccination(agents, *currentTime);
+        runVaccination(agents, *currentTime, indexOfLastVaccinated);
     }
 
     moveAgents(matrix, agents, *currentTime);
@@ -98,6 +99,8 @@ void runSimulation(
     infectedCounts[0] = 0;
     recoveredCounts[0] = 0;
 
+    int indexOfLastVaccinated = 0;
+
     if(outputFile != NULL){
         // Sets up the data file
         setupDataFile(outputFile);
@@ -122,7 +125,7 @@ void runSimulation(
         timeSeconds = (double) clock() / CLOCKS_PER_SEC;
 
         // Moves the simulation forward one step and prints the matrix to console each step
-        iterateSimulation(matrix, agents, activePolices, currentTime, infectedCounts, recoveredCounts);
+        iterateSimulation(matrix, agents, activePolices, currentTime, infectedCounts, recoveredCounts, &indexOfLastVaccinated);
         
         if(VISUAL_MODE){
             printAgentMatrix(matrix, agents, *currentTime);

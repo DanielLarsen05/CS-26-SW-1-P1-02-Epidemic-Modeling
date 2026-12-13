@@ -7,7 +7,7 @@ void checkSimulationParameters();
 
 void setupSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent *agents, int* currentTime);
 
-void iterateSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, int *RecoveredCountLastRound, int *infectedCountLastRound);
+void iterateSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, int *RecoveredCountLastRound, int *infectedCountLastRound, int* indexOfLastVaccinated);
 
 void runSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, FILE* outputFile);
 

@@ -338,33 +338,27 @@ void runQuarantineProgram(Agent* agents, const int currentTime) {
     }
 }
 
-void runVaccination(Agent* agents, const int currentTime) {
-
-    // Checks if vaccinations should start yet
-    if (currentTime <= VACCINATION_START) {
+void runVaccination(Agent* agents, const int currentTime, int* indexOfLastVaccinated) {
+    // Checks if vaccinations should start yet or have ended
+    if (currentTime <= VACCINATION_START || indexOfLastVaccinated == -1) {
         return;
     }
 
-    // Maximum limit for amount of vaccinated agents at a given time
-    int vaccinatedMax = VACCINATION_RATE * (currentTime - VACCINATION_START);
-
-    // Counts how many have been vaccinated in total
-    int vaccinatedCount = 0;
-
     // Goes through all agents until VACCINATION_RATE is reached
-    for (int index = 0; index < POPULATION && vaccinatedCount < vaccinatedMax; index++) {
-
-        // Only susceptible agents can be vaccinated
-        if (agents[index].state == SUSCEPTIBLE) {
-            agents[index].state = VACCINATED;
+    int agentIndex = *indexOfLastVaccinated + 1;
+    for(int vaccinatedCount = 0; agentIndex < POPULATION && vaccinatedCount < VACCINATION_RATE; agentIndex++){
+        if(agents[agentIndex].state == SUSCEPTIBLE){
+            agents[agentIndex].state = VACCINATED;
             vaccinatedCount++;
-        }
-        // Already vaccinated agents get added to the total count
-        else if (agents[index].state == VACCINATED) {
-            vaccinatedCount++;
+            *indexOfLastVaccinated = agentIndex;
         }
     }
+    // If the loop reached the end of the agents array, then set the index of last vaccinated to -1 to signal that vaccination has stopped
+    if(agentIndex == POPULATION){
+        *indexOfLastVaccinated = -1;
+    }
 }
+
 // checks the difference between this time step and last time step in amount of infected
 int amountOfInfectedThisRound(Agent *agents, int* infectedCounts, int* recoveredCounts, int currentTime) {
     int infectedCount = infectedCounts[currentTime];
