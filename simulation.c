@@ -38,16 +38,33 @@ void checkSimulationParameters(){
     }
 }
 
+int lessThan(const void* p1, const void* p2){
+    double* doubleP1 = (double*) p1;
+    double* doubleP2 = (double*) p2;
+    if(*doubleP1 < *doubleP2){
+        return -1;
+    }
+    if(*doubleP1 > *doubleP2){
+        return 1;
+    }
+    if(*doubleP1 == *doubleP2){
+        return 0;
+    }
+}
+
 void printAverageTravelTime(Agent* agents, int currentTime){
-    double sum = 0;
+    double avgTravelTimeArray[POPULATION];
+    int dataCount = 0;
     for(int index = 0; index < POPULATION; index++){
         if(agents[index].timesTargetReached == 0){
             continue;
         }
         double avgTravelTime = (double) currentTime / agents[index].timesTargetReached;
-        sum += avgTravelTime;
+        avgTravelTimeArray[dataCount] = avgTravelTime;
+        dataCount++;
     }
-    printf("Average travel time = %lf\n", sum / POPULATION);
+    qsort(avgTravelTimeArray, dataCount, sizeof(double), lessThan);
+    printf("\nAverage travel time = %lf\n", avgTravelTimeArray[dataCount/2]);
 }
 
 // Sets up the hubs and agents

@@ -30,9 +30,9 @@ void printHubMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
             int hubIndex = matrix[currentPosition.x][currentPosition.y].hubIndex;
 
             if(hubIndex == EMPTY){
-                printf("  |");
+                printf("   |");
             } else{
-                printf("%2d|", hubIndex);
+                printf("%3d|", hubIndex);
             }
         }
         if(row < MATRIX_SIZE_Y-1){
@@ -64,7 +64,7 @@ void printAgentMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, 
             int agentIndex = matrix[currentPosition.x][currentPosition.y].agentIndex;
 
             if(agentIndex == EMPTY){
-                printf("   |");
+                printf("    |");
                 continue;
             }
 
@@ -74,7 +74,7 @@ void printAgentMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, 
             switch (state)
             {
             case SUSCEPTIBLE:
-                printf("S%02d|", agentIndex);
+                printf("S%03d|", agentIndex);
                 break;
             case INFECTED:
                 printf("I%02d|", agentIndex);

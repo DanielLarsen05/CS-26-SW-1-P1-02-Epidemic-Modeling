@@ -118,7 +118,7 @@ Position calculateTargetDirection(Agent* agent) {
 }
 
 // Assigns the starting position, states, quarantine of all agents
-void spawnAgents(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,Position* hubs){
+void spawnAgents(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, Position* hubs){
     matrixEmptyAgentIndex(matrix);
     
     // Assigns the values to the agents fields
@@ -132,7 +132,7 @@ void spawnAgents(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,Positio
         agents[index].previousPosition = randomPosition;
         agents[index].home = randomPosition;
 
-        agents[index].timeAtTargetArrival = 0;
+        agents[index].timeAtTargetArrival = -RESTING_TIME;
         agents[index].timesTargetReached = 0;
 
         // Assigns the state of the agent
@@ -340,7 +340,7 @@ void runQuarantineProgram(Agent* agents, const int currentTime) {
 
 void runVaccination(Agent* agents, const int currentTime, int* indexOfLastVaccinated) {
     // Checks if vaccinations should start yet or have ended
-    if (currentTime <= VACCINATION_START || *indexOfLastVaccinated == -1) {
+    if (currentTime <= VACCINATION_START || currentTime % TURNS_BETWEEN_VACCINATION > 0 || *indexOfLastVaccinated == -1) {
         return;
     }
 
