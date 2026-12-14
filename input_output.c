@@ -3,6 +3,7 @@
 #include "input_output.h"
 #include "matrix.h"
 #include "defines.h"
+#include "agents.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -16,8 +17,7 @@ void printDataToFile(FILE* f, Agent* agents, int* infectedCounts, int* recovered
     int countOfInfected = getInfectedCount(agents);
     int countOfRecovered = getRecoveredCount(agents);
     int countOfVaccinated = getVaccinatedCount(agents);
-    double ReproductionNumber = getBasicReproductionNumberAtTimestep(agents, infectedCounts, recoveredCounts, currentTime);
-
+    double ReproductionNumber = getBasicReproductionNumberAtTimestep(infectedCounts, recoveredCounts, currentTime);
     fprintf(f, "%d, %d, %d, %d, %lf\n", countOfSusceptible, countOfInfected, countOfRecovered, countOfVaccinated, ReproductionNumber);
 }
 

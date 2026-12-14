@@ -38,6 +38,18 @@ void checkSimulationParameters(){
     }
 }
 
+void printAverageTravelTime(Agent* agents, int currentTime){
+    double sum = 0;
+    for(int index = 0; index < POPULATION; index++){
+        if(agents[index].timesTargetReached == 0){
+            continue;
+        }
+        double avgTravelTime = (double) currentTime / agents[index].timesTargetReached;
+        sum += avgTravelTime;
+    }
+    printf("Average travel time = %lf\n", sum / POPULATION);
+}
+
 // Sets up the hubs and agents
 void setupSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,int* currentTime){
 
@@ -166,6 +178,7 @@ void runMultipleSimulations(
             quarantineFile = openFile("Output/quarantine_data.csv");
             allPolicesFile = openFile("Output/all_polices_data.csv");
         }
+
         // Control
         activePolices->masksActive = False;
         activePolices->quarantineActive = False;
@@ -174,6 +187,7 @@ void runMultipleSimulations(
         runSimulation(matrix, agents, activePolices, currentTime, controlFile);
         fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
         fclose(controlFile);
+        printAverageTravelTime(agents, *currentTime);
 
         // Masks
         activePolices->masksActive = True;

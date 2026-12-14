@@ -59,6 +59,7 @@ typedef struct {
     Position home;
     Position target;
     int isInQuarantine;
+    int timesTargetReached;
 } Agent;
 
 typedef struct {

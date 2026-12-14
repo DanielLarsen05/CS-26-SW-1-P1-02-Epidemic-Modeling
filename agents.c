@@ -133,6 +133,7 @@ void spawnAgents(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent* agents,Positio
         agents[index].home = randomPosition;
 
         agents[index].timeAtTargetArrival = 0;
+        agents[index].timesTargetReached = 0;
 
         // Assigns the state of the agent
         if(index < START_INFECTED_COUNT){
@@ -189,7 +190,7 @@ void switchTarget(Agent* agent, const int currentTime) {
     // Checks if the agent has reached its target
     if (compareTwoPositions(agent->position, agent->target)) {
         agent->timeAtTargetArrival = currentTime;
-
+        agent->timesTargetReached++;
         // Switch target
         if (compareTwoPositions(agent->target, agent->hubPosition)) {
             agent->target = agent->home;
@@ -321,17 +322,17 @@ void runQuarantineProgram(Agent* agents, const int currentTime) {
     for(int index = 0; index < POPULATION; index++) {
         // Releases recovered agents from quarantine
         if(agents[index].state == RECOVERED && agents[index].isInQuarantine){
-            // Sets the agent in quarantine
-            agents[index].isInQuarantine = True;
-            // Sends agent home
-            agents[index].target = agents[index].home;
+            // Removes agent from quarantine
+            agents[index].isInQuarantine = False;
         }
         // Checks if infected agents should be sent to quarantine
         else if(agents[index].state == INFECTED && !agents[index].isInQuarantine){
             int timeInfected = currentTime - agents[index].infectionTime;
             if (timeInfected > QUARANTINE_DETECTION_TIME){
-                // Removes agent from quarantine
-                agents[index].isInQuarantine = False;
+                // Sets the agent in quarantine
+                agents[index].isInQuarantine = True;
+                // Sends agent home
+                agents[index].target = agents[index].home;
             }
         }
     }
@@ -339,7 +340,7 @@ void runQuarantineProgram(Agent* agents, const int currentTime) {
 
 void runVaccination(Agent* agents, const int currentTime, int* indexOfLastVaccinated) {
     // Checks if vaccinations should start yet or have ended
-    if (currentTime <= VACCINATION_START || indexOfLastVaccinated == -1) {
+    if (currentTime <= VACCINATION_START || *indexOfLastVaccinated == -1) {
         return;
     }
 
