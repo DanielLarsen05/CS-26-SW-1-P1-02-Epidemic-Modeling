@@ -14,7 +14,7 @@
     #define HUB_COUNT 144
     #define HUB_SIZE_X 5
     #define HUB_SIZE_Y 5
-    #define RESTING_TIME 500 // The amount of time agents will use to rest once they reach their target
+    #define RESTING_TIME 200 // The amount of time agents will use to rest once they reach their target
 #define TRANSMISSION_RISK_PERCENT 0.02
 #define TRANSMISSION_RISK_MASK_PERCENT 0.01
 #define INFECTION_DURATION (500+RESTING_TIME)*6
@@ -29,7 +29,7 @@
 #define VACCINATION_START INFECTION_DURATION/2 // the timestep where agents get vaccinated
 #define VACCINATION_RATE 1 // how many that can get vaccinated per timestep
 #define TURNS_BETWEEN_VACCINATION 3
-#define QUARANTINE_DETECTION_TIME (500+RESTING_TIME)*2 //how long the agents has before they get sent to quarantine.
+#define QUARANTINE_DETECTION_TIME (500+RESTING_TIME) //how long the agents has before they get sent to quarantine.
 
 typedef struct {
     int masksActive;

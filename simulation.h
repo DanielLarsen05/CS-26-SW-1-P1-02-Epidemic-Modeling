@@ -9,9 +9,9 @@ void setupSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],Agent *agents, in
 
 void printAverageTravelTime(Agent* agents, int currentTime);
 
-void iterateSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, int* infectedcounts, int* getRecoveredCounts, double* basicReproductionNumbers, int* indexOfLastVaccinated);
+void iterateSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, int* infectedcounts, int* getRecoveredCounts, double* effectiveReproductionNumbers, int* hubInfectionCount, int* indexOfLastVaccinated);
 
-void runSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, FILE* outputFile, int* infectedCounts, int* recoveredCounts, double* basicReproductionNumbers);
+void runSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, FILE* outputFile, int* infectedCounts, int* recoveredCounts, double* effectiveReproductionNumbers, int* hubInfectionCount);
 
 void runMultipleSimulations(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, int runCount);
 

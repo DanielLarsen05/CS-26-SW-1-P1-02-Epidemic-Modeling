@@ -20,7 +20,7 @@ void distributeHubPositions(Agent* agents, Position* hubs);
 
 void runRecovery(Agent* agents, MitigationPolices* activePolices, int currentTime);
 
-void runTransmissions(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int currentTime);
+void runTransmissions(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int currentTime, int* hubInfectionCount);
 
 void setInfectedNeighborCount(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], const Agent* agents);
 
@@ -32,10 +32,10 @@ void runQuarantineProgram(Agent* agents, const int currentTime);
 
 int getNewInfectedAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep);
 
-double getBasicReproductionNumberAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep);
+double getEffectiveReproductionNumberAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep);
 
 int getInfectedPeak(int* infectedCounts, int currentTime);
 
-int getTimestepOfInfectionDecline(double* basicReproductionNumber);
+int getTimestepOfInfectionDecline(double* effectiveReproductionNumbers);
 
 #endif

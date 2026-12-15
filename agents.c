@@ -231,7 +231,8 @@ void runRecovery(Agent* agents, MitigationPolices* activePolices, int currentTim
 void runTransmissions(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
     Agent* agents,
     MitigationPolices* activePolices,
-    int currentTime
+    int currentTime,
+    int* hubInfectionCount
 ){
     // Iterates through the entire agent array
     for(int index = 0; index < POPULATION; index++){
@@ -244,6 +245,9 @@ void runTransmissions(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
         if(getsInfected(infectedCount, activePolices)) {
             agents[index].state = INFECTED;
             agents[index].infectionTime = currentTime;
+            if(matrix[agents[index].position.x][agents[index].position.y].hubIndex != EMPTY){
+                *hubInfectionCount += 1;
+            }
         }
     }
 }
@@ -282,6 +286,11 @@ void setInfectedNeighborCount(
                     continue;
                 }
                 if(neighborPosition.y < 0 || neighborPosition.y >= MATRIX_SIZE_Y){
+                    continue;
+                }
+                
+                // If the position is not in the same hub then skip it, so that infected agents only infects agents within the same hubs.
+                if(matrix[neighborPosition.x][neighborPosition.y].hubIndex != matrix[agents[index].position.x][agents[index].position.y].hubIndex){
                     continue;
                 }
 
@@ -368,7 +377,7 @@ int getNewInfectedAtTimestep(int* infectedCounts, int* recoveredCounts, int time
 }
 
 // Caculate the basic repoduction number
-double getBasicReproductionNumberAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep) {
+double getEffectiveReproductionNumberAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep) {
     int sumOfPreviousNewInfected = 0;
     int sumOfPreviousTotalInfected = 0;
 
@@ -402,9 +411,9 @@ int getInfectedPeak(int* infectedCounts, int currentTime){
     return max;
 }
 
-int getTimestepOfInfectionDecline(double* basicReproductionNumber){
+int getTimestepOfInfectionDecline(double* effectiveReproductionNumbers){
     int index = 0;
-    while(basicReproductionNumber[index] == 0 || basicReproductionNumber[index] >= 1.0){
+    while(effectiveReproductionNumbers[index] == 0 || effectiveReproductionNumbers[index] >= 1.0){
         index++;
     }
     return index;
