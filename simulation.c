@@ -130,7 +130,7 @@ void runSimulation(
     int* hubInfectionCount
 ){
 
-    infectedCounts[0] = 0;
+    infectedCounts[0] = START_INFECTED_COUNT;
     recoveredCounts[0] = 0;
     effectiveReproductionNumbers[0] = 0;
     *hubInfectionCount = 0;
