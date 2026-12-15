@@ -34,4 +34,8 @@ int getNewInfectedAtTimestep(int* infectedCounts, int* recoveredCounts, int time
 
 double getBasicReproductionNumberAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep);
 
+int getInfectedPeak(int* infectedCounts, int currentTime);
+
+int getTimestepOfInfectionDecline(double* basicReproductionNumber);
+
 #endif

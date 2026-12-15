@@ -26,10 +26,10 @@
 #define PRINT_DELAY 0.0
 
 // Mitigation policies
-#define VACCINATION_START INFECTION_DURATION // the timestep where agents get vaccinated
-#define VACCINATION_RATE 2 // how many that can get vaccinated per timestep
-#define TURNS_BETWEEN_VACCINATION 1
-#define QUARANTINE_DETECTION_TIME 500*2 //how long the agents has before they get sent to quarantine.
+#define VACCINATION_START INFECTION_DURATION/2 // the timestep where agents get vaccinated
+#define VACCINATION_RATE 1 // how many that can get vaccinated per timestep
+#define TURNS_BETWEEN_VACCINATION 3
+#define QUARANTINE_DETECTION_TIME (500+RESTING_TIME)*2 //how long the agents has before they get sent to quarantine.
 
 typedef struct {
     int masksActive;

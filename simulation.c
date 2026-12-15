@@ -89,6 +89,7 @@ void iterateSimulation(
     int* currentTime,
     int* infectedCounts,
     int* recoveredCounts,
+    double* basicReproductionNumbers,
     int* indexOfLastVaccinated
 ){
     // Runs recovery for all agents
@@ -109,6 +110,7 @@ void iterateSimulation(
     *currentTime += TIMESTEP;
     infectedCounts[*currentTime] = getInfectedCount(agents);
     recoveredCounts[*currentTime] = getRecoveredCount(agents);
+    basicReproductionNumbers[*currentTime] = getBasicReproductionNumberAtTimestep(infectedCounts, recoveredCounts, *currentTime);
 }
 
 /*
@@ -120,13 +122,15 @@ void runSimulation(
     Agent* agents,
     MitigationPolices* activePolices,
     int* currentTime,
-    FILE* outputFile
+    FILE* outputFile,
+    int* infectedCounts,
+    int* recoveredCounts,
+    double* basicReproductionNumbers
 ){
-    int infectedCounts[MAX_SIMULATION_TIMESTEPS];
-    int recoveredCounts[MAX_SIMULATION_TIMESTEPS];
 
     infectedCounts[0] = 0;
     recoveredCounts[0] = 0;
+    basicReproductionNumbers[0] = 0;
 
     int indexOfLastVaccinated = 0;
 
@@ -154,7 +158,7 @@ void runSimulation(
         timeSeconds = (double) clock() / CLOCKS_PER_SEC;
 
         // Moves the simulation forward one step and prints the matrix to console each step
-        iterateSimulation(matrix, agents, activePolices, currentTime, infectedCounts, recoveredCounts, &indexOfLastVaccinated);
+        iterateSimulation(matrix, agents, activePolices, currentTime, infectedCounts, recoveredCounts, basicReproductionNumbers, &indexOfLastVaccinated);
         
         if(VISUAL_MODE){
             printAgentMatrix(matrix, agents, *currentTime);
@@ -181,7 +185,7 @@ void runMultipleSimulations(
 ){
     // Opens the output file to log data
     FILE* combinedMitigationPolicyFile = openFile("Output/combined_mitigation_policies_data.csv");
-    fprintf(combinedMitigationPolicyFile, "Control, Masks, Vaccines, Quarantine, All polices\n");
+    fprintf(combinedMitigationPolicyFile, "Control R0 < 1, Control I max, Control Survivors, Masks R0 < 1, Masks I max, Masks Survivors, Vaccines R0 > 1, Vaccines I max, Vaccines Survivors, Quarantine R0 > 1, Quarantine I max, Quarantine Survivors, All polices R0 > 1, All polices I max, All polices Survivors\n");
     for(int simulationIndex = 0; simulationIndex < runCount; simulationIndex++){
         FILE* controlFile = NULL;
         FILE* masksFile = NULL;
@@ -196,13 +200,20 @@ void runMultipleSimulations(
             allPolicesFile = openFile("Output/all_polices_data.csv");
         }
 
+        int infectedCounts[MAX_SIMULATION_TIMESTEPS];
+        int recoveredCounts[MAX_SIMULATION_TIMESTEPS];
+        double basicReproductionNumbers[MAX_SIMULATION_TIMESTEPS];
+
         // Control
         activePolices->masksActive = False;
         activePolices->quarantineActive = False;
         activePolices->vaccinesActive = False;
         setupSimulation(matrix, agents, currentTime);
-        runSimulation(matrix, agents, activePolices, currentTime, controlFile);
-        fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
+        runSimulation(matrix, agents, activePolices, currentTime, controlFile, infectedCounts, recoveredCounts, basicReproductionNumbers);
+        int timestepAtInfectionDecline = getTimestepOfInfectionDecline(basicReproductionNumbers);
+        int infectedPeak = getInfectedPeak(infectedCounts, *currentTime);
+        int survivors = POPULATION - recoveredCounts[*currentTime];
+        fprintf(combinedMitigationPolicyFile, "%d, %d, %d, ", timestepAtInfectionDecline, infectedPeak, survivors);
         fclose(controlFile);
         printAverageTravelTime(agents, *currentTime);
 
@@ -211,8 +222,11 @@ void runMultipleSimulations(
         activePolices->quarantineActive = False;
         activePolices->vaccinesActive = False;
         setupSimulation(matrix, agents, currentTime);
-        runSimulation(matrix, agents, activePolices, currentTime, masksFile);
-        fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
+        runSimulation(matrix, agents, activePolices, currentTime, masksFile, infectedCounts, recoveredCounts, basicReproductionNumbers);
+        timestepAtInfectionDecline = getTimestepOfInfectionDecline(basicReproductionNumbers);
+        infectedPeak = getInfectedPeak(infectedCounts, *currentTime);
+        survivors = POPULATION - recoveredCounts[*currentTime];
+        fprintf(combinedMitigationPolicyFile, "%d, %d, %d, ", timestepAtInfectionDecline, infectedPeak, survivors);
         fclose(masksFile);
 
         // Vaccines
@@ -220,8 +234,11 @@ void runMultipleSimulations(
         activePolices->quarantineActive = False;
         activePolices->vaccinesActive = True;
         setupSimulation(matrix, agents, currentTime);
-        runSimulation(matrix, agents, activePolices, currentTime, vaccinesFile);
-        fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
+        runSimulation(matrix, agents, activePolices, currentTime, vaccinesFile, infectedCounts, recoveredCounts, basicReproductionNumbers);
+        timestepAtInfectionDecline = getTimestepOfInfectionDecline(basicReproductionNumbers);
+        infectedPeak = getInfectedPeak(infectedCounts, *currentTime);
+        survivors = POPULATION - recoveredCounts[*currentTime];
+        fprintf(combinedMitigationPolicyFile, "%d, %d, %d, ", timestepAtInfectionDecline, infectedPeak, survivors);
         fclose(vaccinesFile);
 
         // Quarantine
@@ -229,8 +246,11 @@ void runMultipleSimulations(
         activePolices->quarantineActive = True;
         activePolices->vaccinesActive = False;
         setupSimulation(matrix, agents, currentTime);
-        runSimulation(matrix, agents, activePolices, currentTime, quarantineFile);
-        fprintf(combinedMitigationPolicyFile, "%d, ", *currentTime);
+        runSimulation(matrix, agents, activePolices, currentTime, quarantineFile, infectedCounts, recoveredCounts, basicReproductionNumbers);
+        timestepAtInfectionDecline = getTimestepOfInfectionDecline(basicReproductionNumbers);
+        infectedPeak = getInfectedPeak(infectedCounts, *currentTime);
+        survivors = POPULATION - recoveredCounts[*currentTime];
+        fprintf(combinedMitigationPolicyFile, "%d, %d, %d, ", timestepAtInfectionDecline, infectedPeak, survivors);
         fclose(quarantineFile);
 
         // All polices
@@ -238,8 +258,11 @@ void runMultipleSimulations(
         activePolices->quarantineActive = True;
         activePolices->vaccinesActive = True;
         setupSimulation(matrix, agents, currentTime);
-        runSimulation(matrix, agents, activePolices, currentTime, allPolicesFile);
-        fprintf(combinedMitigationPolicyFile, "%d\n", *currentTime);
+        runSimulation(matrix, agents, activePolices, currentTime, allPolicesFile, infectedCounts, recoveredCounts, basicReproductionNumbers);
+        timestepAtInfectionDecline = getTimestepOfInfectionDecline(basicReproductionNumbers);
+        infectedPeak = getInfectedPeak(infectedCounts, *currentTime);
+        survivors = POPULATION - recoveredCounts[*currentTime];
+        fprintf(combinedMitigationPolicyFile, "%d, %d, %d\n", timestepAtInfectionDecline, infectedPeak, survivors);
         fclose(allPolicesFile);
         printf("%d / %d\n", simulationIndex+1, runCount);
     }

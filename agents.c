@@ -371,24 +371,43 @@ int getNewInfectedAtTimestep(int* infectedCounts, int* recoveredCounts, int time
 double getBasicReproductionNumberAtTimestep(int* infectedCounts, int* recoveredCounts, int timestep) {
     int sumOfPreviousNewInfected = 0;
     int sumOfPreviousTotalInfected = 0;
+
     int timestepsToGoThrough = INFECTION_DURATION/5;
     int startingTimestep = timestep - timestepsToGoThrough;
+
     if(startingTimestep <= 0){
         return 0;
     }
+
     for(int currentTimestep = startingTimestep; currentTimestep <= timestep; currentTimestep++){
         int newInfected = getNewInfectedAtTimestep(infectedCounts, recoveredCounts, currentTimestep);
         sumOfPreviousNewInfected += newInfected;
         sumOfPreviousTotalInfected += infectedCounts[currentTimestep];
     }
+
     double averageNewInfections = (double) sumOfPreviousNewInfected / timestepsToGoThrough;
     double averageTotalInfected = (double) sumOfPreviousTotalInfected / timestepsToGoThrough;
+
     double reproductionNumber = averageNewInfections / averageTotalInfected * INFECTION_DURATION;
-    //printf("sum of new I = %d sum of I = %d\n", sumOfPreviousNewInfected, sumOfPreviousTotalInfected);
-    //printf("R0 = %lf avg new I = %lf avg I = %lf\n", reproductionNumber, averageNewInfections, averageTotalInfected);
     return reproductionNumber;
 }
 
+int getInfectedPeak(int* infectedCounts, int currentTime){
+    int max = 0;
+    for(int index = 0; index <= currentTime; index++){
+        if(infectedCounts[index] > max){
+            max = infectedCounts[index];
+        }
+    }
+    return max;
+}
 
+int getTimestepOfInfectionDecline(double* basicReproductionNumber){
+    int index = 0;
+    while(basicReproductionNumber[index] == 0 || basicReproductionNumber[index] >= 1.0){
+        index++;
+    }
+    return index;
+}
 
 #endif
