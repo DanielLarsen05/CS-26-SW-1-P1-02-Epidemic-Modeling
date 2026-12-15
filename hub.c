@@ -34,7 +34,7 @@ void spreadEvenly(
     void (*function)(Position, int, void*)
 ){
     // Calculates amount of elements per row and per column
-    int elementsPerRow = (int) ceil(sqrt((double) elementCount));
+    int elementsPerRow = ceil(sqrt((double) elementCount));
     int elementsPerColumn = ceil((double) elementCount / elementsPerRow);
 
     // Finds how many elements exist on the last row based on the rest
