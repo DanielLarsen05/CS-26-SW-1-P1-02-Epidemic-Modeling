@@ -30,7 +30,7 @@ void spreadEvenly(
     int elementWidth,
     int elementHeight,
     int elementCount,
-    void* array,
+    void* elementArray,
     void (*function)(Position, int, void*)
 ){
     // Calculates amount of elements per row and per column
@@ -63,8 +63,8 @@ void spreadEvenly(
         sumOfPreviousColumnSpacing = 0;
 
         // If there is a different amount of elements on the last row, change spacing according to this new number of elements
-        int isOnLastRow = row == elementsPerColumn - 1;
-        if(isOnLastRow && elementsOnLastRow > 0){
+        int lastRow = elementsPerColumn - 1;
+        if(row == lastRow && elementsOnLastRow > 0){
             findSpacingBetweenElements(areaWidth, elementWidth, elementsOnLastRow, &columnSpacing, &columnSpacingRest);
             if (elementsOnLastRow == 1) {
                 sumOfPreviousColumnSpacing = columnSpacing;
@@ -81,7 +81,7 @@ void spreadEvenly(
             elementStartPosition.x = (column * elementWidth) + sumOfPreviousColumnSpacing + startPosition.x;
             elementStartPosition.y = (row * elementHeight) + sumOfPreviousRowSpacing + startPosition.y;
             // Run the function on element with the current index
-            function(elementStartPosition, elementIndex, array);
+            function(elementStartPosition, elementIndex, elementArray);
             elementIndex++;
 
             // Calculate if next hub needs 1 extra spacing
