@@ -13,6 +13,6 @@ void iterateSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents,
 
 void runSimulation(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, FILE* outputFile, int* infectedCounts, int* recoveredCounts, double* effectiveReproductionNumbers, int* hubInfectionCount);
 
-void runMultipleSimulations(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, int runCount);
+void runMultipleSimulations(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, MitigationPolices* activePolices, int* currentTime, int runCount, int* infectedCounts, int* recoveredCounts, double* effectiveReproductionNumbers);
 
 #endif

@@ -12,12 +12,16 @@ Agent agents[POPULATION];
 
 MitigationPolices activePolices = {False, False, False};
 
+int infectedCounts[MAX_SIMULATION_TIMESTEPS];
+int recoveredCounts[MAX_SIMULATION_TIMESTEPS];
+double effectiveReproductionNumbers[MAX_SIMULATION_TIMESTEPS];
+
 int currentTime;
 
 int main(){
     // Instantiates the random seed based on the computer time
     srand(time(NULL));
 
-    runMultipleSimulations(matrix, agents, &activePolices, &currentTime, 10);
+    runMultipleSimulations(matrix, agents, &activePolices, &currentTime, 10, infectedCounts, recoveredCounts, effectiveReproductionNumbers);
     return EXIT_SUCCESS;
 }

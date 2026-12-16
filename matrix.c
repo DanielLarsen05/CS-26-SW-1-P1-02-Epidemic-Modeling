@@ -13,7 +13,7 @@ void printVerticalLine(int length){
 
 void printHubMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
     printf("Hub matrix:\n");
-    printVerticalLine(MATRIX_SIZE_X*3+1);
+    printVerticalLine(MATRIX_SIZE_X*4+1);
     printf("\n");
     // Iterates through the rows of the matrix
     for(int row = 0; row < MATRIX_SIZE_Y; row++){
@@ -40,7 +40,7 @@ void printHubMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
         }
     }
     printf("\n");
-    printVerticalLine(MATRIX_SIZE_X*3+1);
+    printVerticalLine(MATRIX_SIZE_X*4+1);
     // Creates a double newline to make a gap for future printing
     printf("\n\n");
 }
@@ -48,7 +48,7 @@ void printHubMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y]){
 void printAgentMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, int currentTime){
     printf("Time: %d\n", currentTime);
 
-    printVerticalLine(MATRIX_SIZE_X*4+1);
+    printVerticalLine(MATRIX_SIZE_X*6+1);
     printf("\n");
 
     // Iterates through the rows of the matrix
@@ -64,7 +64,7 @@ void printAgentMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, 
             int agentIndex = matrix[currentPosition.x][currentPosition.y].agentIndex;
 
             if(agentIndex == EMPTY){
-                printf("    |");
+                printf("     |");
                 continue;
             }
 
@@ -74,16 +74,16 @@ void printAgentMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, 
             switch (state)
             {
             case SUSCEPTIBLE:
-                printf("S%03d|", agentIndex);
+                printf("S%04d|", agentIndex);
                 break;
             case INFECTED:
-                printf("I%02d|", agentIndex);
+                printf("I%04d|", agentIndex);
                 break;
             case RECOVERED:
-                printf("R%02d|", agentIndex);
+                printf("R%04d|", agentIndex);
                 break;
             case VACCINATED:
-                printf("V%02d|", agentIndex);
+                printf("V%04d|", agentIndex);
                 break;
             }
         }
@@ -92,7 +92,7 @@ void printAgentMatrix(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y], Agent* agents, 
         }
     }
     printf("\n");
-    printVerticalLine(MATRIX_SIZE_X*4+1);
+    printVerticalLine(MATRIX_SIZE_X*6+1);
     // Creates a double newline to make a gap for future printing
     printf("\n\n");
 }

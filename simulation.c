@@ -184,7 +184,10 @@ void runMultipleSimulations(
     Agent* agents,
     MitigationPolices* activePolices,
     int* currentTime,
-    int runCount
+    int runCount,
+    int* infectedCounts,
+    int* recoveredCounts,
+    double* effectiveReproductionNumbers
 ){
     // Opens the output file to log data
     FILE* combinedMitigationPolicyFile = openFile("Output/combined_mitigation_policies_data.csv");
@@ -203,9 +206,6 @@ void runMultipleSimulations(
             allPolicesFile = openFile("Output/all_polices_data.csv");
         }
 
-        int infectedCounts[MAX_SIMULATION_TIMESTEPS];
-        int recoveredCounts[MAX_SIMULATION_TIMESTEPS];
-        double effectiveReproductionNumbers[MAX_SIMULATION_TIMESTEPS];
         int hubInfectionCount = 0;
 
         // Control

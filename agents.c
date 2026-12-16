@@ -240,6 +240,12 @@ void runTransmissions(Cell matrix[MATRIX_SIZE_X][MATRIX_SIZE_Y],
         if(agents[index].state != SUSCEPTIBLE){
             continue;
         }
+
+        // Skip agents who are home
+        if(compareTwoPositions(agents[index].position, agents[index].home)){
+            continue;
+        }
+
         int infectedCount = matrix[agents[index].position.x][agents[index].position.y].infectedNeighborCount;
 
         if(getsInfected(infectedCount, activePolices)) {
@@ -266,7 +272,7 @@ void setInfectedNeighborCount(
         }
 
         // If the agent is in quarantine and home, they should not be able to infect others
-        if(compareTwoPositions(agents[index].position, agents[index].home) && agents[index].isInQuarantine){
+        if(compareTwoPositions(agents[index].position, agents[index].home)){
             continue;
         }
 
