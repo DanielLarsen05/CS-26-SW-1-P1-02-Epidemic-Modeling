@@ -355,7 +355,7 @@ void runQuarantineProgram(Agent* agents, const int currentTime) {
 
 void runVaccination(Agent* agents, const int currentTime, int* indexOfLastVaccinated) {
     // Checks if vaccinations should start yet or have ended
-    if (currentTime <= VACCINATION_START || currentTime % TURNS_BETWEEN_VACCINATION > 0 || *indexOfLastVaccinated == -1) {
+    if (currentTime < VACCINATION_START || currentTime % TURNS_BETWEEN_VACCINATION > 0 || *indexOfLastVaccinated == -1) {
         return;
     }
 
